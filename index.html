@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="خونه">
+<link rel="stylesheet" href="ui.css">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{--navy:#1b2440;--cream:#f4e9d3;--wood:#b98557;--wood2:#8a5d38;--must:#e3a72f;--red:#c8453b}
@@ -48,7 +49,7 @@ button.pill{cursor:pointer}
 button.pill:active{transform:scale(.95)}
 .chips{display:flex;gap:6px}
 .chips .pill{flex:1;text-align:center;padding:7px 4px}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%) translateY(20px);background:var(--cream);color:var(--navy);padding:10px 16px;border-radius:16px;font-size:13px;opacity:0;transition:.3s;z-index:3000;max-width:340px;text-align:center;direction:rtl;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%) translateY(20px);background:var(--cream);color:var(--navy);padding:10px 16px;border-radius:16px;font-size:13px;opacity:0;transition:.3s;z-index:6000;max-width:340px;text-align:center;direction:rtl;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 #modal{position:fixed;inset:0;background:rgba(10,14,30,.7);z-index:2500;display:none;align-items:center;justify-content:center;direction:rtl}
 #modal.on{display:flex}
@@ -93,9 +94,12 @@ button.pill:active{transform:scale(.95)}
 </form></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.K={mods:[],open:{},ev:{}};K.on=(e,f)=>{(K.ev[e]=K.ev[e]||[]).push(f)};K.emit=(e,p)=>(K.ev[e]||[]).forEach(f=>{try{f(p)}catch(x){console.error(x)}});</script>
+<script src="chat.js"></script><script src="diary.js"></script><script src="music.js"></script><script src="movies.js"></script><script src="games.js"></script>
+
 <script>
 const SB_URL='https://opnbsizfhmggnrrhxqtk.supabase.co',SB_KEY='sb_publishable_J5Ph0mN2_BSHqkSArT4A_Q_7ffhZNSf';
-const SZ={"bw1": [134, 340], "bw2": [168, 340], "bw3": [146, 340], "bw4": [122, 340], "bw5": [122, 340], "bw6": [138, 340], "gw1": [150, 340], "gw2": [150, 340], "gw3": [173, 340], "gw4": [155, 340], "gw5": [151, 340], "gw6": [151, 340], "c_meow": [173, 230], "c_beg": [178, 230], "c_eat1": [257, 230], "c_eat2": [267, 230], "c_drink": [242, 230], "c_pet": [170, 230], "c_sleep": [346, 230], "c_sit": [162, 230], "c_lick": [182, 230], "c_w1": [209, 230], "c_w2": [214, 230], "c_w3": [197, 230], "c_w4": [180, 230], "c_w5": [202, 230], "c_w6": [206, 230], "sofa": [559, 326], "bed": [525, 500], "nstand": [225, 451], "win_d": [435, 469], "win_n": [434, 466], "shelf": [560, 394], "heart_on": [416, 327], "heart_off": [405, 323], "mb0": [260, 390], "mb1": [260, 448], "tv0": [369, 546], "tv1": [370, 547], "gram0": [323, 560], "gram1": [324, 560], "bowlf0": [261, 159], "bowlf1": [261, 180], "bowlw0": [262, 160], "bowlw1": [263, 161], "env": [220, 152], "arcade": [373, 560], "gd1": [151, 340], "clock": [307, 420]};
+const SZ={"bw1": [134, 340], "bw2": [168, 340], "bw3": [146, 340], "bw4": [122, 340], "bw5": [122, 340], "bw6": [138, 340], "gw1": [150, 340], "gw2": [150, 340], "gw3": [173, 340], "gw4": [155, 340], "gw5": [151, 340], "gw6": [151, 340], "c_meow": [173, 230], "c_beg": [178, 230], "c_eat1": [257, 230], "c_eat2": [267, 230], "c_drink": [242, 230], "c_pet": [170, 230], "c_sleep": [346, 230], "c_sit": [162, 230], "c_lick": [182, 230], "c_w1": [209, 230], "c_w2": [214, 230], "c_w3": [197, 230], "c_w4": [180, 230], "c_w5": [202, 230], "c_w6": [206, 230], "sofa": [559, 326], "bed": [525, 500], "nstand": [225, 451], "win_d": [435, 469], "win_n": [434, 466], "shelf": [560, 394], "heart_on": [416, 327], "heart_off": [405, 323], "mb0": [260, 390], "mb1": [260, 448], "tv0": [369, 546], "tv1": [370, 547], "gram0": [323, 560], "gram1": [324, 560], "bowlf0": [261, 159], "bowlf1": [261, 180], "bowlw0": [262, 160], "bowlw1": [263, 161], "env": [220, 152], "arcade": [373, 560], "gd1": [151, 340], "clock": [307, 420], "s1_1": [240, 234], "s1_2": [225, 240], "s1_3": [240, 218], "s1_4": [240, 203], "s1_5": [240, 229], "s1_6": [217, 240], "s1_7": [240, 203], "s1_8": [238, 240], "s1_9": [237, 240], "s1_10": [234, 240], "s1_11": [213, 240], "s1_12": [239, 240], "s2_1": [240, 221], "s2_2": [213, 240], "s2_3": [240, 225], "s2_4": [189, 240], "s2_5": [240, 220], "s2_6": [162, 240], "s2_7": [232, 240], "s2_8": [170, 240], "s2_9": [240, 215], "s2_10": [240, 224], "s2_11": [230, 240], "s2_12": [240, 227], "s3_1": [209, 240], "s3_2": [178, 240], "s3_3": [185, 240], "s3_4": [222, 240], "s3_5": [240, 192], "s3_6": [160, 240], "s3_7": [198, 240], "s3_8": [197, 240], "cp1": [292, 382], "cp5": [296, 386], "notes": [272, 316], "record": [389, 387]};
 const START=Date.UTC(2026,2,7);
 const FAST=location.hash.includes('fast');
 const DEMO=false;
@@ -120,13 +124,14 @@ const tvI=put('tv','tv0',24,622,170,792);
 const bowlF=put('bf','bowlf0',250,768,24,792),bowlW=put('bw_','bowlw0',214,770,22,792);
 function hit(l,t,w,h,fn){const d=document.createElement('div');d.className='hit';d.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${h}px;z-index:1500`;d.addEventListener('click',e=>{e.stopPropagation();fn()});furn.appendChild(d)}
 const soon=n=>()=>toast(n+' — به‌زودی ✦');
-hit(24,622,90,170,soon('فیلم'));hit(300,620,88,130,soon('بازی‌ها'));hit(132,92,80,100,()=>{const d=new Date();toast('ساعت '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))});
-hit(204,420,60,92,soon('دفتر خاطرات'));hit(6,330,190,180,soon('دفتر خاطرات'));
-hit(302,460,70,125,soon('گرامافون'));
+const op=k=>()=>K.open[k]?K.open[k]():toast('به‌زودی ✦');
+hit(24,622,90,170,op('movies'));hit(300,620,88,130,op('games'));hit(132,92,80,100,()=>{const d=new Date();toast('ساعت '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}))});
+hit(204,420,60,92,op('diary'));hit(6,330,190,180,op('diary'));
+hit(302,460,70,125,()=>{K.goTo(270,610);setTimeout(op('music'),900)});
 hit(14,200,130,112,()=>toast(partnerOnline?'فرفری/امیر اینجاست ♥':'فعلاً تنهایی… قلب خاموشه'));
 hit(290,350,90,128,openLetter);
 /* ---------- chips ---------- */
-[['💬 Chat','چت'],['🎮 Games','بازی'],['📖 Diary','دفتر'],['♪ Music','موسیقی']].forEach(([l,n])=>{const b=document.createElement('button');b.className='pill';b.textContent=l;b.onclick=soon(n);$('#chips').appendChild(b)});
+[['💬 Chat','chat'],['🎮 Games','games'],['📖 Diary','diary'],['♪ Music','music']].forEach(([l,n])=>{const b=document.createElement('button');b.className='pill';b.id='chip_'+n;b.innerHTML=l;b.onclick=op(n);$('#chips').appendChild(b)});
 /* ---------- days & letters ---------- */
 const diff=Math.floor((Date.UTC(...(d=>[d.getFullYear(),d.getMonth(),d.getDate()])(new Date()))-START)/864e5);
 $('#days').textContent=diff.toLocaleString('fa-IR');
@@ -205,26 +210,50 @@ addEventListener('pointerup',()=>{if(dragging){dragging.drag=false;sendGo(draggi
 /* ---------- realtime ---------- */
 let ch=null,partnerOnline=false,sb=null;
 function updHeart(){const h=$('#heart');h.src=A(partnerOnline?'heart_on':'heart_off');h.classList.toggle('beat',partnerOnline)}
-function sendGo(m){ch&&ch.send({type:'broadcast',event:'go',payload:{role:m.role,x:m.tx,y:m.ty}});ch&&ch.track&&ch.track({role:m.role,x:m.tx,y:m.ty}).catch(()=>{})}
+K.pres={};K.trackNow=()=>{ch&&ch.track&&ch.track(K.pres).catch(()=>{})};K.bc=(e,p)=>ch&&ch.send({type:'broadcast',event:e,payload:p});
+K.track=o=>{Object.assign(K.pres,o);K.trackNow()};
+function sendGo(m){K.bc('go',{role:m.role,x:m.tx,y:m.ty});K.track({x:m.tx,y:m.ty})}
+K.goTo=(x,y)=>{const m=dolls[ME.role];if(m){goto(m,x,y);sendGo(m)}};
+K.partnerOnline=()=>partnerOnline;K.partnerPres=()=>{const st=ch?ch.presenceState():{},p=st[ME.role==='boy'?'girl':'boy'];return p&&p.length?p[p.length-1]:null};
 const PH={boy:['قربونت برم ♥','دلم برات تنگ شده'],girl:['قربونت برم ♥','فرفری اومد!']};
+K.gram=on=>{const g=document.getElementById('gram');if(g)g.src=A(on?'gram1':'gram0')};K.me=ME;K.A=A;K.SZ=SZ;K.toast=toast;K.say=(t)=>say(dolls[ME.role],t);
 function startRoom(){
  const other=ME.role==='boy'?'girl':'boy';
  const m=mkDoll(ME.role,ME.role==='boy'?90:240,640);
  flag();updHeart();
  setInterval(()=>{if(Math.random()<.6)say(m,PH[ME.role][Math.floor(Math.random()*2)])},FAST?9000:240000);
- if(DEMO){setTimeout(()=>{partnerOnline=true;updHeart();const p=mkDoll(other,other==='boy'?90:240,600);setInterval(()=>goto(p,30+Math.random()*260,560+Math.random()*130),4000);},800);return}
+ K.pres={role:ME.role,x:m.x,y:m.y};
  ch=sb.channel('khooneh-room',{config:{presence:{key:ME.role},broadcast:{self:false}}});
  ch.on('presence',{event:'sync'},()=>{
-   const st=ch.presenceState(),p=st[other];partnerOnline=!!(p&&p.length);updHeart();
-   if(partnerOnline){const d=p[p.length-1];if(!dolls[other])mkDoll(other,d.x??150,d.y??620);else{} }
+   const p=K.partnerPres();const was=partnerOnline;partnerOnline=!!p;updHeart();
+   if(partnerOnline){if(!dolls[other])mkDoll(other,p.x??150,p.y??620)}
    else if(dolls[other]){dolls[other].el.remove();dolls[other].bub.remove();delete dolls[other]}
+   if(was&&!partnerOnline){try{localStorage.setItem('ls',Date.now())}catch(e){}}
+   K.emit('presence',{online:partnerOnline,p});
  });
- ch.on('broadcast',{event:'go'},({payload})=>{const o=dolls[payload.role];if(o)goto(o,payload.x,payload.y)});
- ch.on('broadcast',{event:'night'},({payload})=>{toast(ME.role==='boy'?'فرفری شب‌بخیر گفت ✦ 🌙':'امیر شب‌بخیر گفت ✦ 🌙')});
- ch.subscribe(s=>{if(s==='SUBSCRIBED')ch.track({role:ME.role,x:m.x,y:m.y})});
+ ch.on('broadcast',{event:'*'},({event,payload})=>{
+   if(event==='go'){const o=dolls[payload.role];if(o)goto(o,payload.x,payload.y)}
+   else if(event==='night')toast(ME.role==='boy'?'فرفری شب‌بخیر گفت ✦ 🌙':'امیر شب‌بخیر گفت ✦ 🌙');
+   K.emit(event,payload)});
+ K.mods.forEach(f=>{try{f(K)}catch(e){console.error(e)}});
+ ch.subscribe(s=>{if(s==='SUBSCRIBED')K.trackNow()});
 }
 $('#gn').onclick=()=>{toast('شب‌بخیر گفتی ✦');ch&&ch.send({type:'broadcast',event:'night',payload:{}})};
 $('#tg').onclick=()=>{manual=!document.body.classList.contains('night');applyTheme()};
+/* ---------- panels & helpers ---------- */
+K.panel=(title,build,opts={})=>{const p=document.createElement('div');p.className='panel';
+ p.innerHTML='<div class="ph"><button class="bk">→</button><div class="pt"></div><div class="pa"></div></div><div class="pc"></div>';
+ const t=p.querySelector('.pt');t.append(typeof title==='string'?document.createTextNode(title):title);document.body.appendChild(p);
+ const api={el:p.querySelector('.pc'),head:p.querySelector('.ph'),acts:p.querySelector('.pa'),root:p};
+ api.close=()=>{if(api.closed)return;api.closed=true;opts.onclose&&opts.onclose();p.remove()};p.querySelector('.bk').onclick=api.close;
+ build(api);return api};
+const urlC={};
+K.signed=async p=>{const c=urlC[p];if(c&&c.t>Date.now())return c.u;const{data,error}=await sb.storage.from('media').createSignedUrl(p,3600);if(error)throw error;urlC[p]={u:data.signedUrl,t:Date.now()+3300e3};return data.signedUrl};
+K.upload=async(p,blob,ct)=>{const{error}=await sb.storage.from('media').upload(p,blob,{contentType:ct||blob.type||'application/octet-stream',upsert:true});if(error)throw error};
+K.h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+K.fa=n=>Number(n).toLocaleString('fa-IR');
+K.hm=d=>new Date(d).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
+K.avatar=role=>{const d=K.h('div','av');const i=new Image();i.src=A(role==='girl'?'gd1':'bw1');i.style.cssText=role==='girl'?'left:-30px;top:-14px;width:96px':'left:-9px;top:-3px;width:60px';d.appendChild(i);return d};
 /* ---------- cat ---------- */
 const CH={meow:76,beg:70,eat1:62,eat2:60,drink:64,pet:74,sit:74,lick:70,sleep:46};
 const cat={x:290,y:790,el:null,img:null,st:'idle',need:null,pets:0,dir:-1,walk:false};
@@ -255,13 +284,13 @@ setInterval(catLoop,33);
 async function enter(sess){
  $('#auth').classList.remove('on');
  ME.role=(sess.user.email||'').toLowerCase().startsWith('amir')?'boy':'girl';
+ K.sb=sb;K.uid=sess.user.id;K.role=ME.role;K.other=ME.role==='boy'?'girl':'boy';K.name=ME.role==='boy'?'فرفری':'امیر';K.myName=ME.role==='boy'?'امیر':'فرفری';
  startRoom();
 }
 async function boot(){
  applyTheme();setInterval(applyTheme,60000);
  csprite('sleep');scheduleAsk();
- if(DEMO){ME.role='boy';startRoom();return}
- sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ sb=DEMO?FakeSB(location.hash.includes('girl')?'girl':'boy'):supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
  const{data}=await sb.auth.getSession();
  if(data.session)enter(data.session);else $('#auth').classList.add('on');
 }
