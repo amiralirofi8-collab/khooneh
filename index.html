@@ -35,6 +35,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 .day #lights i{opacity:.55;box-shadow:none}
 @keyframes tw{50%{opacity:.35}}
 .doll{position:absolute;left:0;top:0;will-change:transform;cursor:grab;touch-action:none}
+.doll::before{content:'';position:absolute;left:-24px;top:-6px;width:48px;height:11px;border-radius:50%;background:radial-gradient(ellipse,rgba(10,14,30,.45),rgba(10,14,30,0) 70%)}
+.sh{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(10,14,30,.42),rgba(10,14,30,0) 70%);pointer-events:none}
 .doll img{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:none}
 .bub{position:absolute;white-space:nowrap;background:var(--cream);color:var(--navy);font-size:12px;padding:4px 9px;border-radius:12px;direction:rtl;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .25s;z-index:900}
 .bub.on{opacity:1}
@@ -99,7 +101,7 @@ button.pill:active{transform:scale(.95)}
 
 <script>
 const SB_URL='https://opnbsizfhmggnrrhxqtk.supabase.co',SB_KEY='sb_publishable_J5Ph0mN2_BSHqkSArT4A_Q_7ffhZNSf';
-const SZ={"bw1": [134, 340], "bw2": [168, 340], "bw3": [146, 340], "bw4": [122, 340], "bw5": [122, 340], "bw6": [138, 340], "gw1": [150, 340], "gw2": [150, 340], "gw3": [173, 340], "gw4": [155, 340], "gw5": [151, 340], "gw6": [151, 340], "c_meow": [173, 230], "c_beg": [178, 230], "c_eat1": [257, 230], "c_eat2": [267, 230], "c_drink": [242, 230], "c_pet": [170, 230], "c_sleep": [346, 230], "c_sit": [162, 230], "c_lick": [182, 230], "c_w1": [209, 230], "c_w2": [214, 230], "c_w3": [197, 230], "c_w4": [180, 230], "c_w5": [202, 230], "c_w6": [206, 230], "sofa": [559, 326], "bed": [525, 500], "nstand": [225, 451], "win_d": [435, 469], "win_n": [434, 466], "shelf": [560, 394], "heart_on": [416, 327], "heart_off": [405, 323], "mb0": [260, 390], "mb1": [260, 448], "tv0": [369, 546], "tv1": [370, 547], "gram0": [323, 560], "gram1": [324, 560], "bowlf0": [261, 159], "bowlf1": [261, 180], "bowlw0": [262, 160], "bowlw1": [263, 161], "env": [220, 152], "arcade": [373, 560], "gd1": [151, 340], "clock": [307, 420], "s1_1": [240, 234], "s1_2": [225, 240], "s1_3": [240, 218], "s1_4": [240, 203], "s1_5": [240, 229], "s1_6": [217, 240], "s1_7": [240, 203], "s1_8": [238, 240], "s1_9": [237, 240], "s1_10": [234, 240], "s1_11": [213, 240], "s1_12": [239, 240], "s2_1": [240, 221], "s2_2": [213, 240], "s2_3": [240, 225], "s2_4": [189, 240], "s2_5": [240, 220], "s2_6": [162, 240], "s2_7": [232, 240], "s2_8": [170, 240], "s2_9": [240, 215], "s2_10": [240, 224], "s2_11": [230, 240], "s2_12": [240, 227], "s3_1": [209, 240], "s3_2": [178, 240], "s3_3": [185, 240], "s3_4": [222, 240], "s3_5": [240, 192], "s3_6": [160, 240], "s3_7": [198, 240], "s3_8": [197, 240], "cp1": [292, 382], "cp5": [296, 386], "notes": [272, 316], "record": [389, 387]};
+const SZ={"bw1": [134, 340], "bw2": [168, 340], "bw3": [146, 340], "bw4": [122, 340], "bw5": [122, 340], "bw6": [138, 340], "gw1": [150, 340], "gw2": [150, 340], "gw3": [173, 340], "gw4": [155, 340], "gw5": [151, 340], "gw6": [151, 340], "c_meow": [173, 230], "c_beg": [178, 230], "c_eat1": [257, 230], "c_eat2": [267, 230], "c_drink": [242, 230], "c_pet": [170, 230], "c_sleep": [346, 230], "c_sit": [162, 230], "c_lick": [182, 230], "c_w1": [209, 230], "c_w2": [214, 230], "c_w3": [197, 230], "c_w4": [180, 230], "c_w5": [202, 230], "c_w6": [206, 230], "sofa": [559, 326], "bed": [525, 500], "nstand": [225, 451], "win_d": [435, 469], "win_n": [434, 466], "shelf": [560, 394], "heart_on": [416, 327], "heart_off": [405, 323], "mb0": [260, 390], "mb1": [260, 448], "tv0": [369, 546], "tv1": [370, 547], "gram0": [323, 560], "gram1": [324, 560], "bowlf0": [261, 159], "bowlf1": [261, 180], "bowlw0": [262, 160], "bowlw1": [263, 161], "env": [220, 152], "arcade": [373, 560], "gd1": [151, 340], "clock": [307, 420], "s1_1": [240, 234], "s1_2": [225, 240], "s1_3": [240, 218], "s1_4": [240, 203], "s1_5": [240, 229], "s1_6": [217, 240], "s1_7": [240, 203], "s1_8": [238, 240], "s1_9": [237, 240], "s1_10": [234, 240], "s1_11": [213, 240], "s1_12": [239, 240], "s2_1": [240, 221], "s2_2": [213, 240], "s2_3": [240, 225], "s2_4": [189, 240], "s2_5": [240, 220], "s2_6": [162, 240], "s2_7": [232, 240], "s2_8": [170, 240], "s2_9": [240, 215], "s2_10": [240, 224], "s2_11": [230, 240], "s2_12": [240, 227], "s3_1": [209, 240], "s3_2": [178, 240], "s3_3": [185, 240], "s3_4": [222, 240], "s3_5": [240, 192], "s3_6": [160, 240], "s3_7": [198, 240], "s3_8": [197, 240], "cp1": [292, 382], "cp5": [296, 386], "notes": [272, 316], "record": [389, 387], "bhd1": [167, 340], "bhd2": [167, 340], "bhd3": [167, 340], "bhd4": [167, 340], "bhd5": [167, 340], "bhd6": [167, 340], "bhd7": [167, 340], "bhd8": [167, 340], "bhd9": [167, 340], "bhd10": [167, 340], "ghd1": [193, 340], "ghd2": [193, 340], "ghd3": [193, 340], "ghd4": [193, 340], "ghd5": [193, 340], "ghd6": [193, 340], "ghd7": [193, 340], "ghd8": [193, 340], "ghd9": [193, 340], "ghd10": [193, 340], "bwd1": [160, 340], "bwd2": [160, 340], "bwd3": [160, 340], "bwd4": [160, 340], "bwd5": [160, 340], "bwd6": [160, 340], "bwd7": [160, 340], "bwd8": [160, 340], "bwd9": [160, 340], "bwd10": [160, 340], "gwd1": [204, 340], "gwd2": [204, 340], "gwd3": [204, 340], "gwd4": [204, 340], "gwd5": [204, 340], "gwd6": [204, 340], "gwd7": [204, 340], "gwd8": [204, 340], "gwd9": [204, 340], "gwd10": [204, 340], "bst1": [165, 340], "bst2": [165, 340], "bst3": [165, 340], "bst4": [165, 340], "bst5": [165, 340], "bst6": [165, 340], "gst1": [173, 340], "gst2": [173, 340], "gst3": [173, 340], "gst4": [173, 340], "gst5": [173, 340], "gst6": [173, 340]};
 const START=Date.UTC(2026,2,7);
 const FAST=location.hash.includes('fast');
 const DEMO=false;
@@ -118,6 +120,8 @@ const FURN=[ // id,img,left,top,h,z
 ['mb','mb0',290,350,128],['sofa','sofa',92,480,118],['gram','gram0',302,460,125],['arc','arcade',300,620,130]];
 const furn=$('#furn');
 function put(id,img,l,t,h,z){const i=new Image();i.src=A(img);i.id=id;i.className='sp';i.style.cssText=`left:${l}px;top:${t}px;height:${h}px;z-index:${z??Math.round(t+h)}`;furn.appendChild(i);return i}
+function shadow(l,t,w,h,z){const d=document.createElement('div');d.className='sh';d.style.cssText=`left:${l}px;top:${t}px;width:${w}px;height:${h}px;z-index:${z}`;furn.appendChild(d)}
+shadow(0,498,214,26,300);shadow(196,500,86,18,300);shadow(84,586,230,26,300);
 FURN.forEach(f=>put(...f));
 put('heart','heart_off',76,234,30,400);
 const tvI=put('tv','tv0',24,622,170,792);
@@ -132,6 +136,7 @@ hit(14,200,130,112,()=>toast(partnerOnline?'فرفری/امیر اینجاست �
 hit(290,350,90,128,openLetter);
 /* ---------- chips ---------- */
 [['💬 Chat','chat'],['🎮 Games','games'],['📖 Diary','diary'],['♪ Music','music']].forEach(([l,n])=>{const b=document.createElement('button');b.className='pill';b.id='chip_'+n;b.innerHTML=l;b.onclick=op(n);$('#chips').appendChild(b)});
+{const b=document.createElement('button');b.className='pill';b.id='chip_of';b.textContent='👕 لباس';b.onclick=()=>K.nextOutfit();$('#chips').appendChild(b)}
 /* ---------- days & letters ---------- */
 const diff=Math.floor((Date.UTC(...(d=>[d.getFullYear(),d.getMonth(),d.getDate()])(new Date()))-START)/864e5);
 $('#days').textContent=diff.toLocaleString('fa-IR');
@@ -172,62 +177,88 @@ function flag(){let seen=false;try{seen=localStorage.getItem('lt'+diff)}catch(e)
 /* ---------- fairy lights ---------- */
 for(let i=0;i<14;i++){const e=document.createElement('i');e.style.left=(14+i*27)+'px';e.style.top=(18+Math.sin(i/13*Math.PI*2*1.5)*0+ (i%2?10:2))+'px';e.style.animationDelay=(i*.17)+'s';$('#lights').appendChild(e)}
 /* ---------- dolls ---------- */
-const ME={role:'boy'},DOLL={boy:{p:'bw',H:152},girl:{p:'gw',H:148}};
-const FY0=540,FY1=700,FX0=24,FX1=280;
+const ME={role:'boy'},OTHER=()=>ME.role==='boy'?'girl':'boy';
+const NF={"bhd": 10, "ghd": 10, "bwd": 10, "gwd": 10, "bst": 6, "gst": 6};
+const SETS=[['hd','هودی و جین'],['wd','لباس عروسی'],['st','سوییشرت راه‌راه']];
+const DH={boy:152,girl:148};
+let OF='hd';try{OF=localStorage.getItem('of')||'hd'}catch(e){}
+const FY0=540,FY1=700,FX0=24,FX1=280,WALKY=612;
+const SOFA={x0:84,x1:304,y1:604};
+const blocked=(x,y)=>x>SOFA.x0&&x<SOFA.x1&&y<SOFA.y1;
 const dolls={};
 function mkDoll(role,x,y){
  const d=document.createElement('div');d.className='doll';const im=new Image();d.appendChild(im);$('#dolls').appendChild(d);
- const o={role,el:d,im,x,y,tx:x,ty:y,dir:1,fr:1,ft:0,say:null};dolls[role]=o;
+ const o={role,el:d,im,x,y,tx:x,ty:y,q:[],dir:1,fr:1,ft:0,say:null,idle:3+Math.random()*5};dolls[role]=o;
  const b=document.createElement('div');b.className='bub';$('#dolls').appendChild(b);o.bub=b;draw(o);return o}
+function fname(role,f){return (role==='boy'?'b':'g')+OF+f}
 function draw(o){
- const c=DOLL[o.role],f=o.moving?o.fr:1,n=c.p+f,s=SZ[c.p+'1'];
- const k=c.H/s[1]*(0.78+Math.min(1,Math.max(0,(o.y-FY0)/(FY1-FY0)))*0.30);
- const z=SZ[n];if(!z)return;
- o.im.src=A(n);o.im.style.width=z[0]*k+'px';o.im.style.height=z[1]*k+'px';
+ const n=NF[(o.role==='boy'?'b':'g')+OF]||1,f=o.moving?Math.min(o.fr,n):1,nm=fname(o.role,f),z=SZ[nm];
+ if(!z)return;
+ const k=DH[o.role]/340*(0.78+Math.min(1,Math.max(0,(o.y-FY0)/(FY1-FY0)))*0.30);
+ o.im.src=A(nm);o.im.style.width=z[0]*k+'px';o.im.style.height=z[1]*k+'px';
  o.im.style.transform=`translate(-50%,-100%) scaleX(${o.dir})`;
  o.el.style.transform=`translate(${o.x}px,${o.y}px)`;o.el.style.zIndex=Math.round(o.y);
  o.bub.style.left=o.x+'px';o.bub.style.top=(o.y-z[1]*k-4)+'px';
 }
-function goto(o,x,y){o.tx=Math.max(FX0,Math.min(FX1,x));o.ty=Math.max(FY0,Math.min(FY1,y))}
+function segBlocked(x0,y0,x1,y1){for(let i=0;i<=24;i++){const t=i/24;if(blocked(x0+(x1-x0)*t,y0+(y1-y0)*t))return true}return false}
+function goto(o,x,y){
+ x=Math.max(FX0,Math.min(FX1,x));y=Math.max(FY0,Math.min(FY1,y));
+ if(blocked(x,y))y=WALKY;
+ o.q=[];
+ if(segBlocked(o.x,o.y,x,y)){o.q=[[o.x,Math.max(o.y,WALKY)],[x,Math.max(y,WALKY)],[x,y]];[o.tx,o.ty]=o.q.shift()}
+ else{o.tx=x;o.ty=y}
+ o.fin=[x,y]}
 let last=performance.now();
 requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)});
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function wander(o){
+ const x=rnd(FX0+10,FX1),y=rnd(WALKY-4,FY1-6);goto(o,x,y);if(o.role===ME.role)sendGo(o)}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
  for(const o of Object.values(dolls)){
   const dx=o.tx-o.x,dy=o.ty-o.y,dist=Math.hypot(dx,dy);
-  if(dist>1.5&&!o.drag){const sp=85*dt,m=Math.min(sp,dist);o.x+=dx/dist*m;o.y+=dy/dist*m;if(Math.abs(dx)>1)o.dir=dx>0?1:-1;o.moving=true;o.ft+=dt;if(o.ft>.11){o.ft=0;o.fr=o.fr%6+1}}
-  else if(o.moving){o.moving=false;o.fr=1}
+  if(dist>1.5&&!o.drag){const m=Math.min(85*dt,dist);o.x+=dx/dist*m;o.y+=dy/dist*m;if(Math.abs(dx)>1)o.dir=dx>0?1:-1;o.moving=true;o.ft+=dt;const n=NF[(o.role==='boy'?'b':'g')+OF]||1;if(o.ft>.085){o.ft=0;o.fr=o.fr%n+1}o.idle=rnd(5,13)}
+  else if(!o.drag){
+   if(o.q&&o.q.length){[o.tx,o.ty]=o.q.shift()}
+   else{if(o.moving){o.moving=false;o.fr=1}
+    o.idle-=dt;
+    const mine=o.role===ME.role,offline=!partnerOnline&&!mine;
+    if(o.idle<=0&&(mine||offline)&&!K.busy){o.idle=rnd(6,14);wander(o)}}}
   draw(o)}
  requestAnimationFrame(loop)}
 function say(o,t){o.bub.textContent=t;o.bub.classList.add('on');clearTimeout(o.bt);o.bt=setTimeout(()=>o.bub.classList.remove('on'),2800)}
+K.setOutfit=(k,fromRemote)=>{OF=k;try{localStorage.setItem('of',k)}catch(e){}
+ Object.values(dolls).forEach(draw);
+ if(!fromRemote){const t=Date.now();K.track({of:k,oft:t});K.bc('outfit',{of:k,oft:t});toast('لباس هر دو: '+(SETS.find(s=>s[0]===k)||[])[1])}};
+K.nextOutfit=()=>{const i=SETS.findIndex(s=>s[0]===OF);K.setOutfit(SETS[(i+1)%SETS.length][0])};
+K.on('outfit',p=>{if(p&&p.of)K.setOutfit(p.of,true)});
 /* floor tap */
 function stagePt(e){const r=stage.getBoundingClientRect(),s=r.width/390;return[(e.clientX-r.left)/s,(e.clientY-r.top)/s]}
 stage.addEventListener('click',e=>{if(e.target.closest('#top,.hit,#modal'))return;const[x,y]=stagePt(e);if(y<FY0-10)return;const m=dolls[ME.role];goto(m,x,y);sendGo(m)});
 /* drag own doll */
 let dragging=null;
 $('#dolls').addEventListener('pointerdown',e=>{const m=dolls[ME.role];const el=e.target.closest('.doll');if(el===m.el){dragging=m;m.drag=true;m.el.setPointerCapture?.(e.pointerId)}});
-addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=stagePt(e);const m=dragging;m.x=Math.max(FX0,Math.min(FX1,x));m.y=Math.max(FY0,Math.min(FY1,y));m.tx=m.x;m.ty=m.y});
+addEventListener('pointermove',e=>{if(!dragging)return;const[x,y]=stagePt(e);const m=dragging;let nx=Math.max(FX0,Math.min(FX1,x)),ny=Math.max(FY0,Math.min(FY1,y));if(blocked(nx,ny))ny=WALKY;m.x=nx;m.y=ny;m.tx=nx;m.ty=ny;m.q=[]});
 addEventListener('pointerup',()=>{if(dragging){dragging.drag=false;sendGo(dragging);dragging=null}});
 /* ---------- realtime ---------- */
 let ch=null,partnerOnline=false,sb=null;
 function updHeart(){const h=$('#heart');h.src=A(partnerOnline?'heart_on':'heart_off');h.classList.toggle('beat',partnerOnline)}
 K.pres={};K.trackNow=()=>{ch&&ch.track&&ch.track(K.pres).catch(()=>{})};K.bc=(e,p)=>ch&&ch.send({type:'broadcast',event:e,payload:p});
 K.track=o=>{Object.assign(K.pres,o);K.trackNow()};
-function sendGo(m){K.bc('go',{role:m.role,x:m.tx,y:m.ty});K.track({x:m.tx,y:m.ty})}
+function sendGo(m){const f=m.fin||[m.tx,m.ty];K.bc('go',{role:m.role,x:f[0],y:f[1]});K.track({x:f[0],y:f[1]})}
 K.goTo=(x,y)=>{const m=dolls[ME.role];if(m){goto(m,x,y);sendGo(m)}};
 K.partnerOnline=()=>partnerOnline;K.partnerPres=()=>{const st=ch?ch.presenceState():{},p=st[ME.role==='boy'?'girl':'boy'];return p&&p.length?p[p.length-1]:null};
 const PH={boy:['قربونت برم ♥','دلم برات تنگ شده'],girl:['قربونت برم ♥','فرفری اومد!']};
 K.gram=on=>{const g=document.getElementById('gram');if(g)g.src=A(on?'gram1':'gram0')};K.me=ME;K.A=A;K.SZ=SZ;K.toast=toast;K.say=(t)=>say(dolls[ME.role],t);
 function startRoom(){
  const other=ME.role==='boy'?'girl':'boy';
- const m=mkDoll(ME.role,ME.role==='boy'?90:240,640);
+ const m=mkDoll(ME.role,ME.role==='boy'?90:240,640);mkDoll(other,ME.role==='boy'?240:90,660);
  flag();updHeart();
  setInterval(()=>{if(Math.random()<.6)say(m,PH[ME.role][Math.floor(Math.random()*2)])},FAST?9000:240000);
  K.pres={role:ME.role,x:m.x,y:m.y};
  ch=sb.channel('khooneh-room',{config:{presence:{key:ME.role},broadcast:{self:false}}});
  ch.on('presence',{event:'sync'},()=>{
    const p=K.partnerPres();const was=partnerOnline;partnerOnline=!!p;updHeart();
-   if(partnerOnline){if(!dolls[other])mkDoll(other,p.x??150,p.y??620)}
-   else if(dolls[other]){dolls[other].el.remove();dolls[other].bub.remove();delete dolls[other]}
+   if(partnerOnline&&p){const o=dolls[other];if(o&&p.x!=null&&!was)goto(o,p.x,p.y);if(p.of&&(p.oft||0)>(K.oft||0)){K.oft=p.oft;K.setOutfit(p.of,true)}}
    if(was&&!partnerOnline){try{localStorage.setItem('ls',Date.now())}catch(e){}}
    K.emit('presence',{online:partnerOnline,p});
  });
