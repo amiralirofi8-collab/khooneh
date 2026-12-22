@@ -16,9 +16,9 @@ K.open.music=async()=>{await load();K.panel('♪ Music',api=>{
   b('⏮',()=>play((cur-1+songs.length)%songs.length));b(au.paused?'▶':'❚❚',()=>{if(cur<0)play(0);else au.paused?au.play():au.pause()},'btn');b('⏭',next);b(shuffle?'🔀 روشن':'🔀',()=>{shuffle=!shuffle;draw()});
   np.appendChild(ct);top.appendChild(np);
   const up=h('label','btn');up.style.cssText='display:block;text-align:center;margin-bottom:10px';up.textContent='＋ اضافه‌کردن آهنگ (mp3)';const inp=h('input');inp.type='file';inp.accept='audio/*';inp.multiple=true;inp.style.display='none';up.appendChild(inp);top.appendChild(up);
-  inp.onchange=async()=>{for(const f of inp.files){if(f.size>50*1048576){K.toast(f.name+' بیشتر از ۵۰ مگابایته');continue}
+  inp.onchange=async()=>{const rel=await K.keepAwake();const pr=K.prog(top);try{for(const f of inp.files){if(f.size>50*1048576){K.toast(f.name+' بیشتر از ۵۰ مگابایته');continue}
     const e=(f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'');const p=`songs/${Date.now()}_${Math.random().toString(36).slice(2,6)}.${e}`;
-    try{K.toast('آپلود: '+f.name);await K.upload(p,f,f.type||'audio/mpeg');const pos=songs.length?Math.max(...songs.map(s=>s.position||0))+1:0;await sb.from('songs').insert({title:f.name.replace(/\.[^.]+$/,''),media_path:p,position:pos})}catch(x){K.toast('آپلود نشد')}}
+    try{await K.upload(p,f,f.type||'audio/mpeg',o=>pr.set(o.loaded,o.total,o.speed,f.name));const pos=songs.length?Math.max(...songs.map(s=>s.position||0))+1:0;const{error:ie}=await sb.from('songs').insert({title:f.name.replace(/\.[^.]+$/,''),media_path:p,position:pos});if(ie)throw ie}catch(x){K.toast('آپلود نشد: '+((x&&x.message)||'').slice(0,100))}}}finally{rel();pr.rm()}
    await load();K.toast('اضافه شد ✓');draw()};
   lst.innerHTML='';songs.forEach((s,i)=>{const r=h('div','card row2');r.style.background=i===cur?'#2a3566':'';r.innerHTML='<div class="fill"><div>'+s.title+'</div><div class="sub">'+who(s)+' ♥</div></div>';
    const bt=(t,f)=>{const x=h('button','ib',t);x.onclick=e=>{e.stopPropagation();f()};r.appendChild(x)};

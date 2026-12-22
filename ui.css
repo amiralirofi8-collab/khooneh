@@ -127,3 +127,5 @@ canvas.gm{display:block;margin:8px auto;background:#1b2440;border-radius:14px;to
 /* mini chat */
 .mchat{display:flex;flex-direction:column}.mchat .msgs.mini{max-height:120px;min-height:56px;padding:6px 10px}.mchat .m .bb{font-size:14px;padding:5px 10px}.mchat .comp{padding:6px 8px}.mchat .comp input{flex:1;border-radius:21px;border:1px solid rgba(244,233,211,.2);background:#10162c;color:#f4e9d3;font:inherit;font-size:16px;padding:8px 14px;direction:rtl;min-width:0}
 .gc{border:0!important;background:linear-gradient(160deg,var(--g1,#27386b),var(--g2,#1b2440))!important;color:#fff;box-shadow:0 5px 0 #0006}.gc .t{opacity:.85}
+
+.uprog{margin-top:8px}.uprog .bar2{height:12px;border-radius:6px}.uprog .bar2 i{transition:width .3s;background:linear-gradient(90deg,#f6a33a,#e8503a)}.upt{font-size:12px;opacity:.85;margin-top:5px;text-align:center;white-space:pre-line;direction:rtl}

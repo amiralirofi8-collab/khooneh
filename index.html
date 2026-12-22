@@ -328,7 +328,28 @@ K.panel=(title,build,opts={})=>{const p=document.createElement('div');p.classNam
  build(api);return api};
 const urlC={};
 K.signed=async p=>{const c=urlC[p];if(c&&c.t>Date.now())return c.u;const{data,error}=await sb.storage.from('media').createSignedUrl(p,3600);if(error)throw error;urlC[p]={u:data.signedUrl,t:Date.now()+3300e3};return data.signedUrl};
-K.upload=async(p,blob,ct)=>{const{error}=await sb.storage.from('media').upload(p,blob,{contentType:ct||blob.type||'application/octet-stream',upsert:false});if(error)throw error};
+function xhrUp(p,blob,ct,onp,upsert){return new Promise(async(res,rej)=>{let tok=SB_KEY;try{const{data}=await sb.auth.getSession();if(data&&data.session)tok=data.session.access_token}catch(e){}
+ const x=new XMLHttpRequest();x.open('POST',SB_URL+'/storage/v1/object/media/'+p.split('/').map(encodeURIComponent).join('/'));
+ x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('x-upsert',upsert?'true':'false');x.setRequestHeader('Content-Type',ct||blob.type||'application/octet-stream');
+ let last=Date.now(),ll=0,speed=0,alive=Date.now();
+ x.upload.onprogress=e=>{const n=Date.now();alive=n;if(n-last>350||e.loaded>=e.total){const inst=(e.loaded-ll)/Math.max(.05,(n-last)/1000);speed=speed?speed*.6+inst*.4:inst;last=n;ll=e.loaded}onp&&onp({loaded:e.loaded,total:e.total,speed})};
+ const w=setInterval(()=>{if(Date.now()-alive>30000){clearInterval(w);x.abort()}},3000);
+ x.onload=()=>{clearInterval(w);if(x.status>=200&&x.status<300)res();else{let m='';try{m=JSON.parse(x.responseText).message||JSON.parse(x.responseText).error}catch(_){m=x.responseText}const er=new Error(m||('HTTP '+x.status));er.status=x.status;rej(er)}};
+ x.onerror=()=>{clearInterval(w);rej(Object.assign(new Error('اینترنت قطع شد'),{net:true}))};x.onabort=()=>{clearInterval(w);rej(Object.assign(new Error('اتصال گیر کرد'),{net:true}))};
+ x.send(blob)})}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+K.upload=async(p,blob,ct,onp)=>{
+ if(DEMO){const{error}=await sb.storage.from('media').upload(p,blob,{contentType:ct||blob.type});if(error)throw error;onp&&onp({loaded:blob.size,total:blob.size,speed:1e6});return}
+ let up=true;
+ for(let a=0;;a++){try{await xhrUp(p,blob,ct,onp,up);return}catch(e){
+  if(e.net&&a<4){await sleep(1500*(a+1));continue}
+  if(up&&(e.status===400||e.status===403||/row-level|policy|permission/i.test(e.message||''))){up=false;continue}
+  if(!up&&(e.status===409||/already exists|duplicate/i.test(e.message||'')))return;
+  throw e}}};
+K.prog=host=>{const w=K.h('div','uprog','<div class="bar2"><i style="width:0"></i></div><div class="upt"></div>');host.appendChild(w);const bar=w.querySelector('i'),tx=w.querySelector('.upt');
+ const fmt=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.round(n/1024)+' KB';
+ return{set(done,total,speed,label){const pc=total?Math.min(100,done/total*100):0;bar.style.width=pc+'%';let t=K.fa(Math.floor(pc))+'٪ · '+fmt(done)+' از '+fmt(total);if(speed>1024){t+=' · '+fmt(speed)+'/s';const eta=(total-done)/speed;t+=' · '+(eta>90?K.fa(Math.ceil(eta/60))+' دقیقه':K.fa(Math.ceil(eta))+' ثانیه')+' مانده'}if(label)t=label+'\n'+t;tx.textContent=t},msg(t){tx.textContent=t},done(t){bar.style.width='100%';tx.textContent=t||'تموم شد ✓'},rm(){w.remove()}}};
+K.keepAwake=async()=>{let l=null;try{l=await navigator.wakeLock.request('screen')}catch(e){}const bu=e=>{e.preventDefault();e.returnValue=''};addEventListener('beforeunload',bu);return()=>{removeEventListener('beforeunload',bu);try{l&&l.release()}catch(e){}}};
 K.h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 K.fa=n=>Number(n).toLocaleString('fa-IR');
 K.hm=d=>new Date(d).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});

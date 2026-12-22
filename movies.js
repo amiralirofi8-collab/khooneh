@@ -17,11 +17,13 @@ K.open.movies=()=>{K.panel('🎬 Movie night',async api=>{
   bt.onclick=async()=>{const fs=[...fi.files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));if(!fs.length||!ti.value.trim()){K.toast('اسم و فایل‌ها رو بده');return}
    if(fs.some(f=>f.size>PART)){K.toast('هر تکه باید کمتر از ۵۰ مگابایت باشه (دستور بالا رو روی کامپیوتر بزن)');return}
    if(u+fs.reduce((a,f)=>a+f.size,0)>LIM){K.toast('جا کافی نیست');return}
-   bt.disabled=true;const slug=hash(fs.map(f=>f.name+f.size).join('|'));const{data:ex}=await sb.storage.from('media').list('movies/'+slug,{limit:1000});const have={};(ex||[]).forEach(x=>have[x.name]=x.metadata&&x.metadata.size);
+   bt.disabled=true;const rel=await K.keepAwake();const pr=K.prog(up);stt.textContent='صفحه رو خاموش نکن و از سایت بیرون نرو تا آپلود تموم بشه';
+   const slug=hash(fs.map(f=>f.name+f.size).join('|'));const{data:ex}=await sb.storage.from('media').list('movies/'+slug,{limit:1000});const have={};(ex||[]).forEach(x=>have[x.name]=x.metadata&&x.metadata.size);
+   const total=fs.reduce((a,f)=>a+f.size,0);let base=fs.reduce((a,f,i)=>{const e=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');return a+(have[String(i).padStart(3,'0')+'.'+e]===f.size?f.size:0)},0);
    const parts=[];try{for(let i=0;i<fs.length;i++){const f=fs[i],e=(f.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');const nmx=String(i).padStart(3,'0')+'.'+e,p='movies/'+slug+'/'+nmx;
-     if(have[nmx]===f.size)stt.textContent=`تکه ${K.fa(i+1)} از قبل هست ✓`;else{stt.textContent=`آپلود تکه ${K.fa(i+1)} از ${K.fa(fs.length)}… (${mb(f.size)}MB)`;await K.upload(p,f,f.type||'video/mp4')}
+     if(have[nmx]!==f.size){const lb='تکه '+K.fa(i+1)+' از '+K.fa(fs.length);await K.upload(p,f,f.type||'video/mp4',o=>pr.set(base+o.loaded,total,o.speed,lb));base+=f.size}else pr.set(base,total,0,'تکه '+K.fa(i+1)+' از قبل هست ✓');
      parts.push({path:p,size:f.size})}
-    await sb.from('movies').insert({title:ti.value.trim(),parts});K.toast('فیلم آماده‌ست 🍿');draw()}catch(x){stt.textContent='قطع شد؛ دوباره «آپلود» رو بزن، از جای قبلی ادامه می‌ده';bt.disabled=false}};
+    const{error:ie}=await sb.from('movies').insert({title:ti.value.trim(),parts});if(ie)throw ie;pr.done('فیلم آپلود شد ✓');rel();K.toast('فیلم آماده‌ست 🍿');setTimeout(draw,1200)}catch(x){rel();pr.msg('قطع شد: '+(x.message||'')+'\nدوباره «آپلود» رو بزن؛ از تکه‌ای که مونده ادامه می‌ده');bt.disabled=false}};
   const{data}=await sb.from('movies').select('*').order('created_at',{ascending:false});
   (data||[]).forEach(m=>{const c=h('div','card');const sz=(m.parts||[]).reduce((a,p)=>a+(p.size||0),0);c.innerHTML='<div style="font-weight:700">🍿 '+m.title+'</div><div class="sub">'+K.fa((m.parts||[]).length)+' تکه · '+mb(sz)+' MB · '+(m.uploader===K.uid?K.myName:K.name)+'</div>';
    const r=h('div','row2');r.style.marginTop='8px';const w=h('button','btn','▶ تماشا');w.onclick=()=>player(m);const d=h('button','btn g','🗑 حذف');d.onclick=async()=>{await del(m);draw()};r.append(w,d);c.appendChild(r);body.appendChild(c)});
