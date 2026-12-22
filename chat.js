@@ -9,13 +9,16 @@ function addMsg(m,live){if(ids.has(m.id))return;ids.add(m.id);msgs.push(m);K.emi
 function setRead(){const l=msgs.length?msgs[msgs.length-1].id:0;try{localStorage.setItem('lr',l)}catch(e){}unread=0;badge()}
 function badge(){const b=document.getElementById('chip_chat');if(b)b.innerHTML='💬 Chat'+(unread?` <b>(${K.fa(unread)})</b>`:'')}
 function notify(){try{if(document.hidden&&window.Notification&&Notification.permission==='granted'){navigator.serviceWorker.ready.then(r=>r.showNotification('خونه',{body:K.name+' پیام فرستاد',icon:'icon-192.png',tag:'msg'}))}}catch(e){}}
-async function load(){const{data}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(300);
+let loadErr=null;
+async function load(){const{data,error}=await sb.from('messages').select('*').order('created_at',{ascending:false}).limit(300);loadErr=error;
  (data||[]).reverse().forEach(m=>addMsg(m,false));
  const lr=lastRead();unread=msgs.filter(m=>m.sender!==K.uid&&m.id>lr).length;badge();cleanup()}
 async function cleanup(){const old=msgs.filter(m=>m.sender===K.uid&&(m.kind==='voice'||m.kind==='video')&&Date.now()-new Date(m.created_at)>7*DAY);
  if(!old.length)return;try{await sb.storage.from('media').remove(old.map(m=>m.media_path));await sb.from('messages').delete().in('id',old.map(m=>m.id))}catch(e){}}
 sb.channel('db-msgs').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>addMsg(p.new,true)).subscribe();
 load();
+async function poll(){try{const last=msgs.length?msgs[msgs.length-1].id:0;const{data}=await sb.from('messages').select('*').gt('id',last).order('id',{ascending:true});(data||[]).forEach(m=>addMsg(m,true))}catch(e){}}
+setInterval(()=>poll(),pan?3000:8000);
 // status
 K.on('presence',()=>upd());K.on('typing',p=>{pst=p.s;upd();clearTimeout(K._tt);if(p.s!=='idle')K._tt=setTimeout(()=>{pst='idle';upd()},4000)});
 function upd(){if(!status)return;const on=K.partnerOnline();
@@ -41,18 +44,18 @@ function videoEl(m){const c=h('div','vv'+(m.heart?' heart':''));const v=document
  K.signed(m.media_path).then(u=>v.src=u+'#t=0.1').catch(()=>c.innerHTML='<div class="pad">ویدیو لود نشد</div>');return c}
 const scroll=()=>setTimeout(()=>list.scrollTop=list.scrollHeight,30);
 // ----- sending
-async function ins(o){const{data,error}=await sb.from('messages').insert(o).select().single();if(error){K.toast('ارسال نشد، اینترنت رو چک کن');return false}if(data)addMsg(data,false);return true}
+async function ins(o){const{data,error}=await sb.from('messages').insert(o).select().single();if(error){K.toast('ارسال نشد: '+(error.message||'خطای نامشخص'));console.error(error);return false}if(data)addMsg(data,false);return true}
 const pick=l=>window.MediaRecorder&&l.find(t=>MediaRecorder.isTypeSupported(t))||'';
 const ext=t=>t.includes('mp4')?'mp4':t.includes('ogg')?'ogg':'webm';
 async function sendMedia(kind,blob,dur,heart){const mt=(blob.type||'').split(';')[0]||'application/octet-stream';const p=`${kind}/${Date.now()}_${K.uid.slice(0,6)}.${ext(mt)}`;
- try{K.toast('در حال ارسال…');await K.upload(p,blob,mt);await ins({kind,media_path:p,video_time:dur,heart:!!heart})}catch(e){K.toast('آپلود نشد: '+(e.message||''))}}
+ try{K.toast('در حال ارسال…');await K.upload(p,blob,mt);await ins({kind,media_path:p,video_time:dur,heart:!!heart})}catch(e){K.toast('آپلود نشد: '+(e.message||e.error||JSON.stringify(e)).slice(0,120))}}
 // ----- chat panel
 const WP=['w0','w1','w2','w3'];
 K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}
  const hd=h('div','row2');hd.appendChild(K.avatar(K.other));const tt=h('div','tt','<div class="n">'+K.name+'</div><div class="s"></div>');hd.appendChild(tt);status=tt.querySelector('.s');
  pan=K.panel(hd,api=>{
   const bt=(t,f)=>{const b=h('button','ib',t);b.onclick=f;api.acts.appendChild(b)};
-  bt('🃏',()=>K.open.games&&K.open.games('cards'));bt('⬇',downloads);bt('🎨',()=>{const i=(WP.indexOf(localStorage.getItem('wp')||'w0')+1)%WP.length;localStorage.setItem('wp',WP[i]);list.className='msgs '+WP[i]});
+  bt('🃏',()=>K.open.games&&K.open.games('cards'));bt('🩺',K.diag);bt('⬇',downloads);bt('🎨',()=>{const i=(WP.indexOf(localStorage.getItem('wp')||'w0')+1)%WP.length;localStorage.setItem('wp',WP[i]);list.className='msgs '+WP[i]});
   const box=h('div','chat');api.el.style.overflow='hidden';api.el.appendChild(box);
   list=h('div','msgs '+(localStorage.getItem('wp')||'w0'));box.appendChild(list);
   const comp=h('div','comp');box.appendChild(comp);
@@ -78,7 +81,7 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   const stopRec=()=>{down=false;if(mr&&mr.state==='recording')mr.stop()};
   mic.addEventListener('pointermove',e=>{if(down)cancel=sy-e.clientY>70});
   mic.addEventListener('pointerup',stopRec);mic.addEventListener('pointercancel',()=>{cancel=true;stopRec()});
-  upd();msgs.forEach(render);scroll();setRead();
+  upd();if(loadErr){list.appendChild(h('div','lock','⚠ پیام‌ها لود نشدن:<br><span class="sub">'+(loadErr.message||'')+'</span><br><span class="sub">دکمه‌ی 🩺 بالا رو بزن</span>'))}msgs.forEach(render);scroll();setRead();
  },{onclose:()=>{pan=null;list=null;status=null;typing('idle')}});
  pan.el.addEventListener('click',()=>{});
 };
@@ -108,6 +111,16 @@ function downloads(){K.panel('⬇ Downloads',api=>{let f='all';const tabs=h('div
   if(!l.length)body.innerHTML='<div class="lock sub">چیزی برای دانلود نیست</div>';
   l.forEach(m=>{const c=h('div','card row2','<div style="font-size:24px">'+(m.kind==='video'?'🎞':'🎤')+'</div><div class="fill"><div>'+(m.sender===K.uid?K.myName:K.name)+' · '+new Date(m.created_at).toLocaleDateString('fa-IR')+'</div><div class="sub">'+expiry(m)+'</div></div>');const b=h('button','btn','Save');b.onclick=()=>saveFile(m);c.appendChild(b);body.appendChild(c)});
   const ex=h('button','btn g','Export full chat');ex.style.width='100%';ex.onclick=()=>{const t=msgs.map(m=>`[${new Date(m.created_at).toLocaleString('fa-IR')}] ${m.sender===K.uid?K.myName:K.name}: ${m.kind==='text'?m.body:'<'+m.kind+'>'}`).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));a.download='khooneh-chat.txt';document.body.appendChild(a);a.click();a.remove()};body.appendChild(ex)};draw()})}
+K.diag=()=>K.panel('🩺 عیب‌یابی',api=>{const box=h('div','pad');api.el.appendChild(box);const add=t=>{const r=h('div','card','⏳ '+t);box.appendChild(r);return(ok,msg)=>{r.innerHTML=(ok?'✅ ':'❌ ')+t+(msg?'<div class="sub" style="direction:ltr;text-align:left;margin-top:4px;word-break:break-all">'+msg+'</div>':'')}};
+ (async()=>{let d=add('ورود (session)');d(true,K.uid+' / '+K.role);
+  d=add('عضو بودن در سیستم (is_member)');try{const{data,error}=await sb.rpc('is_member');d(!error&&data===true,error?error.message:'result: '+data)}catch(e){d(false,String(e))}
+  d=add('جدول members');try{const{data,error}=await sb.from('members').select('*');d(!error&&data.length>0,error?error.message:data.length+' عضو')}catch(e){d(false,String(e))}
+  d=add('خواندن پیام‌ها');try{const{error}=await sb.from('messages').select('id').limit(1);d(!error,error&&error.message)}catch(e){d(false,String(e))}
+  d=add('فرستادن پیام (تست و حذف)');try{const{data,error}=await sb.from('messages').insert({kind:'text',body:'__diag__'}).select().single();if(error)d(false,error.message);else{await sb.from('messages').delete().eq('id',data.id);d(true)}}catch(e){d(false,String(e))}
+  d=add('نوشتن در دفتر');try{const{error}=await sb.from('diary_entries').insert({body:'__diag__'});d(!error,error?error.message:'ثبت شد (ردیف تست بی‌خطره)')}catch(e){d(false,String(e))}
+  d=add('آپلود فایل');const p='diag/t'+Date.now()+'.txt';try{const{error}=await sb.storage.from('media').upload(p,new Blob(['hi'],{type:'text/plain'}),{contentType:'text/plain'});if(error)d(false,error.message);else{const{error:e2}=await sb.storage.from('media').createSignedUrl(p,60);d(!e2,e2?e2.message:'آپلود و لینک موقت اوکی');await sb.storage.from('media').remove([p])}}catch(e){d(false,String(e))}
+  d=add('ارتباط زنده (Realtime)');try{const ch=sb.channel('diag'+Date.now());let ok=false;ch.subscribe(s=>{if(s==='SUBSCRIBED'){ok=true;d(true)}});setTimeout(()=>{if(!ok)d(false,'وصل نشد (شاید فیلتر)');try{sb.removeChannel(ch)}catch(e){}},6000)}catch(e){d(false,String(e))}
+ })()});
 K.chatMsgs=()=>msgs;K.chatOnMsg=f=>K.on('chatmsg',f);
 const _add=addMsg;
 });

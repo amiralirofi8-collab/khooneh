@@ -233,7 +233,7 @@ function startRoom(){
  });
  ch.on('broadcast',{event:'*'},({event,payload})=>{
    if(event==='go'){const o=dolls[payload.role];if(o)goto(o,payload.x,payload.y)}
-   else if(event==='night')toast(ME.role==='boy'?'فرفری شب‌بخیر گفت ✦ 🌙':'امیر شب‌بخیر گفت ✦ 🌙');
+   else if(event==='night')toast(K.name+' شب‌بخیر گفت ✦ 🌙');
    K.emit(event,payload)});
  K.mods.forEach(f=>{try{f(K)}catch(e){console.error(e)}});
  ch.subscribe(s=>{if(s==='SUBSCRIBED')K.trackNow()});
@@ -249,11 +249,11 @@ K.panel=(title,build,opts={})=>{const p=document.createElement('div');p.classNam
  build(api);return api};
 const urlC={};
 K.signed=async p=>{const c=urlC[p];if(c&&c.t>Date.now())return c.u;const{data,error}=await sb.storage.from('media').createSignedUrl(p,3600);if(error)throw error;urlC[p]={u:data.signedUrl,t:Date.now()+3300e3};return data.signedUrl};
-K.upload=async(p,blob,ct)=>{const{error}=await sb.storage.from('media').upload(p,blob,{contentType:ct||blob.type||'application/octet-stream',upsert:true});if(error)throw error};
+K.upload=async(p,blob,ct)=>{const{error}=await sb.storage.from('media').upload(p,blob,{contentType:ct||blob.type||'application/octet-stream',upsert:false});if(error)throw error};
 K.h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 K.fa=n=>Number(n).toLocaleString('fa-IR');
 K.hm=d=>new Date(d).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
-K.avatar=role=>{const d=K.h('div','av');const i=new Image();i.src=A(role==='girl'?'gd1':'bw1');i.style.cssText=role==='girl'?'left:-30px;top:-14px;width:96px':'left:-9px;top:-3px;width:60px';d.appendChild(i);return d};
+K.avatar=role=>{const d=K.h('div','av');const i=new Image();i.src=A(role==='girl'?'av_girl':'av_boy');i.style.cssText='left:0;top:0;width:100%;height:100%';d.appendChild(i);return d};
 /* ---------- cat ---------- */
 const CH={meow:76,beg:70,eat1:62,eat2:60,drink:64,pet:74,sit:74,lick:70,sleep:46};
 const cat={x:290,y:790,el:null,img:null,st:'idle',need:null,pets:0,dir:-1,walk:false};
@@ -284,7 +284,7 @@ setInterval(catLoop,33);
 async function enter(sess){
  $('#auth').classList.remove('on');
  ME.role=(sess.user.email||'').toLowerCase().startsWith('amir')?'boy':'girl';
- K.sb=sb;K.uid=sess.user.id;K.role=ME.role;K.other=ME.role==='boy'?'girl':'boy';K.name=ME.role==='boy'?'فرفری':'امیر';K.myName=ME.role==='boy'?'امیر':'فرفری';
+ K.sb=sb;K.uid=sess.user.id;K.role=ME.role;K.other=ME.role==='boy'?'girl':'boy';K.name=ME.role==='boy'?'فرفری':'امیرعلی';K.myName=ME.role==='boy'?'امیرعلی':'فرفری';
  startRoom();
 }
 async function boot(){
