@@ -116,6 +116,10 @@ function launch(g){let iv=null,inst=null;
  },{onclose:()=>{cur=null;clearInterval(iv);inst&&inst.destroy&&inst.destroy()}})}
 K.on('g',p=>{if(cur&&p.g===cur.id)cur.recv(p.t,p.d);else if(p.t==='hello'||p.t==='init'){const g=G.find(x=>x.id===p.g);if(g&&!cur)K.toast('🎮 '+K.name+' می‌خواد «'+g.name+'» بازی کنه')}});
 K.open.games=id=>{if(id){launch(G.find(x=>x.id===id));return}
- K.panel('🎮 Games',api=>{const gg=h('div','gg');api.el.appendChild(gg);G.forEach(g=>{const c=h('div','gc','<div class="e">'+g.icon+'</div><div class="n">'+g.name+'</div><div class="t">'+(g.two?'دو نفره':'تک‌نفره')+'</div>');c.onclick=()=>launch(g);gg.appendChild(c)});
-  const n=h('div','sub','به‌زودی: تخته‌نرد، منچ، شطرنج، کشتی‌جنگی، نقطه‌بازی، نقاشی و حدس، و کوییز عاشقانه');n.style.cssText='grid-column:1/-1;text-align:center;padding:6px';gg.appendChild(n)})};
+ const IC={ttt:'ttt',c4:'c4',mem:'mem',rps:'rps',hang:'hang',tod:'tod',cards:'cards',kitty:'kit',g2048:'g2048',hearts:'hrt',type:'typ'};
+ const SOON=[['dots','نقطه‌بازی'],['ship','کشتی‌جنگی'],['draw','نقاشی و حدس'],['back','تخته‌نرد'],['ludo','منچ'],['chess','شطرنج']];
+ const card=(ic,name,sub,fn,soon)=>{const c=h('div','gc'+(soon?' soon':''),'<div class="e"><img src="assets/ic_'+ic+'.webp" alt=""></div><div class="n">'+name+'</div><div class="t">'+sub+'</div>');c.onclick=fn;return c};
+ K.panel('🎮 Games',api=>{const gg=h('div','gg');api.el.appendChild(gg);
+  G.forEach(g=>gg.appendChild(card(IC[g.id]||g.id,g.name,g.two?'دو نفره':'تک‌نفره',()=>launch(g))));
+  SOON.forEach(([i,n])=>gg.appendChild(card(i,n,'به‌زودی ✦',()=>K.toast(n+' — به‌زودی ✦'),1)))})};
 });
