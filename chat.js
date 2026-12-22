@@ -123,4 +123,21 @@ K.diag=()=>K.panel('🩺 عیب‌یابی',api=>{const box=h('div','pad');api.e
  })()});
 K.chatMsgs=()=>msgs;K.chatOnMsg=f=>K.on('chatmsg',f);
 const _add=addMsg;
+
+// ----- mini chat (used under games / movies)
+K.miniChat=host=>{let alive=true;const box=h('div','mchat');const lst=h('div','msgs mini');const row=h('div','comp');const ta=h('input');ta.placeholder='پیام به '+K.name+'…';const send=h('button','rb','➤');const mic=h('button','rb','🎤');row.append(mic,ta,send);box.append(lst,row);host.appendChild(box);
+ const seen=new Set();const add=m=>{if(!alive||seen.has(m.id))return;seen.add(m.id);const pl=list;list=lst;try{render(m)}finally{list=pl}lst.scrollTop=lst.scrollHeight;while(lst.children.length>14)lst.firstChild.remove()};
+ const tmin=Date.now()-5*60*1000;msgs.filter(m=>new Date(m.created_at)>tmin).slice(-5).forEach(add);
+ K.on('chatmsg',({m})=>add(m));
+ const go=async()=>{const t=ta.value.trim();if(!t)return;ta.value='';await ins({kind:'text',body:t})};send.onclick=go;ta.onkeydown=e=>{if(e.key==='Enter')go()};
+ let mr=null,chunks=[],t0=0,stream=null,down=false;
+ mic.addEventListener('pointerdown',async e=>{e.preventDefault();down=true;try{mic.setPointerCapture(e.pointerId)}catch(x){}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){K.toast('اجازه‌ی میکروفون داده نشده');down=false;return}
+  if(!down){stream.getTracks().forEach(t=>t.stop());return}
+  const mime=pick(['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg']);mr=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
+  mr.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
+  mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());mic.textContent='🎤';mic.style.background='';const dur=(Date.now()-t0)/1000;if(dur>=.8)sendMedia('voice',new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'}),dur);else K.toast('خیلی کوتاه بود')};
+  t0=Date.now();mr.start();mic.textContent='⏺';mic.style.background='#e8303a'});
+ const stop=()=>{down=false;if(mr&&mr.state==='recording')mr.stop()};mic.addEventListener('pointerup',stop);mic.addEventListener('pointercancel',stop);
+ return{destroy(){alive=false;stop()}}};
 });
