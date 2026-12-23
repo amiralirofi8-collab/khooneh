@@ -6,7 +6,9 @@ const lastRead=()=>+(localStorage.getItem('lr')||0);
 function addMsg(m,live){if(ids.has(m.id))return;ids.add(m.id);msgs.push(m);K.emit('chatmsg',{m,live});
  if(pan&&list){render(m);scroll()}
  if(live&&m.sender!==K.uid){ if(pan){setRead()}else{unread++;badge();K.toast('💌 '+K.name+' پیام فرستاد');notify()} }}
-function setRead(){const l=msgs.length?msgs[msgs.length-1].id:0;try{localStorage.setItem('lr',l)}catch(e){}unread=0;badge()}
+function markRead(){if(!list||document.visibilityState!=='visible')return;const ids=msgs.filter(m=>m.sender!==K.uid&&!m.read_at&&m.id!=null).map(m=>m.id);if(!ids.length)return;const t=new Date().toISOString();ids.forEach(id=>{const m=msgs.find(x=>x.id===id);if(m)m.read_at=t});sb.from('messages').update({read_at:t}).in('id',ids).then(()=>{},()=>{})}
+document.addEventListener('visibilitychange',()=>{try{markRead()}catch(e){}});
+function setRead(){markRead();const l=msgs.length?msgs[msgs.length-1].id:0;try{localStorage.setItem('lr',l)}catch(e){}unread=0;badge()}
 function badge(){const b=document.getElementById('chip_chat');if(b)b.innerHTML='💬 Chat'+(unread?` <b>(${K.fa(unread)})</b>`:'')}
 function notify(){try{if(document.hidden&&window.Notification&&Notification.permission==='granted'){navigator.serviceWorker.ready.then(r=>r.showNotification('خونه',{body:K.name+' پیام فرستاد',icon:'icon-192.png',tag:'msg'}))}}catch(e){}}
 let loadErr=null;
@@ -65,7 +67,7 @@ function render(m){const mine=m.sender===K.uid;const w=h('div','m '+(mine?'mine'
  else if(m.kind==='voice'){c=h('div','bb');c.appendChild(voice(m))}
  else if(m.kind==='video'){c=videoEl(m)}
  w.appendChild(c);
- const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):'')+(m.edited?' · ویرایش‌شده':'')+(m.pinned?' · 📌':''));w.appendChild(meta);
+ const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):'')+(m.edited?' · ویرایش‌شده':'')+(m.pinned?' · 📌':''));w.appendChild(meta);if(mine&&!miniMode){const tk=h('span','tick'+(m.read_at?' seen':''),m.read_at?' ✓✓':' ✓');meta.appendChild(tk)}
  if(!miniMode){reactRow(m,w);gestures(m,w)}
  if(redrawing){redrawing.replaceWith(w);redrawing=null}else list.appendChild(w)}
 const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};

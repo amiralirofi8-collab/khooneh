@@ -170,3 +170,5 @@ canvas.gm{display:block;margin:8px auto;background:#1b2440;border-radius:14px;to
 .w0{background-color:#0b0b0e}.w1{background-color:#141417}
 .chat .comp{background:#111114}.chat .comp textarea{background:#1b1b20}.chat .rpb,.chat .pinb{background:#17171b}
 .m .bb{max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden}.rq{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;align-self:stretch}.rq span,.rq b{display:block;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tick{opacity:.7;font-size:12px}.tick.seen{color:#4fc3ff;opacity:1}
