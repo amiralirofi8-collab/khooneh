@@ -65,7 +65,7 @@ function player(m){let pi=0,applying=false,kt=null,fs=false;
    guard(async()=>{if(p.part!==pi)await loadPart(p.part,p.t,p.a==='play');else{if(Math.abs(v.currentTime-p.t)>1.5)v.currentTime=p.t;if(p.a==='play')v.play().catch(()=>{});if(p.a==='pause')v.pause()}})});
   // overlay chat
   const oc=h('div');
-  K.on('chatmsg',({m:x,live})=>{if(!fs||!live||api.closed)return;const b=h('div','bb');b.style.cssText=x.sender===K.uid?'background:#c8453b;color:#fff;align-self:flex-end':'';b.textContent=x.kind==='text'?x.body:x.kind==='sticker'?'🙂':'🎤';ov.appendChild(b);setTimeout(()=>{b.style.transition='opacity 1s';b.style.opacity=0;setTimeout(()=>b.remove(),1000)},6000)});
+  K.on('chatmsg',({m:x,live})=>{if(!fs||!live||api.closed)return;const b=h('div','bb');b.style.cssText=x.sender===K.uid?'background:#c8453b;color:#fff;align-self:flex-end':'';b.textContent=x.kind==='text'?(K.msgText?K.msgText(x.body):x.body):x.kind==='sticker'?'🙂':'🎤';ov.appendChild(b);setTimeout(()=>{b.style.transition='opacity 1s';b.style.opacity=0;setTimeout(()=>b.remove(),1000)},6000)});
   const doSend=async()=>{const t=ti.value.trim();if(!t)return;ti.value='';await sb.from('messages').insert({kind:'text',body:t})};sd.onclick=doSend;ti.onkeydown=e=>{if(e.key==='Enter')doSend()};
   bc.onclick=()=>{inp.style.display=inp.style.display==='none'?'flex':'none'};
   bf.onclick=()=>{fs=!fs;box.classList.toggle('fs',fs);bf.textContent=fs?'⛶ خروج':'⛶ تمام‌صفحه';if(!fs)inp.style.display='none';else inp.style.display='none';if(fs){const rq=box.requestFullscreen||box.webkitRequestFullscreen;try{rq&&rq.call(box)}catch(e){}}else{try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}};

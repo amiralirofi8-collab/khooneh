@@ -142,3 +142,6 @@ canvas.gm{display:block;margin:8px auto;background:#1b2440;border-radius:14px;to
 .dgtools{display:flex;gap:6px;justify-content:center;align-items:center;margin:8px 0;flex-wrap:wrap}.dgc2{width:28px;height:28px;border-radius:50%;border:2px solid #fff;padding:0}
 .dglog{max-height:90px;overflow:auto;font-size:13px;line-height:1.7;max-width:340px;margin:0 auto}.dglog .ok{color:#8fe3a0}.dglog .me{opacity:.8}
 .dgin{display:flex;gap:6px;max-width:340px;margin:6px auto}
+
+.rq{border-inline-start:3px solid #f6c343;background:#0003;border-radius:8px;padding:3px 8px;margin-bottom:4px;font-size:12px;opacity:.9;display:flex;flex-direction:column;max-width:100%}.rq span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rpb{display:none;align-items:center;gap:8px;padding:6px 10px;background:#10162c;border-top:1px solid #fff2;font-size:13px}.rpb .fill{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rpb b{color:#f6c343}

@@ -15,7 +15,7 @@ async function load(){const{data,error}=await sb.from('messages').select('*').or
  const lr=lastRead();unread=msgs.filter(m=>m.sender!==K.uid&&m.id>lr).length;badge();cleanup()}
 async function cleanup(){const old=msgs.filter(m=>m.sender===K.uid&&(m.kind==='voice'||m.kind==='video')&&Date.now()-new Date(m.created_at)>7*DAY);
  if(!old.length)return;try{await sb.storage.from('media').remove(old.map(m=>m.media_path));await sb.from('messages').delete().in('id',old.map(m=>m.id))}catch(e){}}
-sb.channel('db-msgs').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>addMsg(p.new,true)).subscribe();
+sb.channel('db-msgs').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>addMsg(p.new,true)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>{const id=p.old&&p.old.id;if(id==null)return;msgs=msgs.filter(x=>x.id!==id);document.querySelectorAll('[data-mid="'+id+'"]').forEach(e=>e.remove())}).subscribe();
 load();
 async function poll(){try{const last=msgs.length?msgs[msgs.length-1].id:0;const{data}=await sb.from('messages').select('*').gt('id',last).order('id',{ascending:true});(data||[]).forEach(m=>addMsg(m,true))}catch(e){}}
 setInterval(()=>poll(),pan?3000:8000);
@@ -25,14 +25,19 @@ function upd(){if(!status)return;const on=K.partnerOnline();
  status.textContent=pst==='typing'&&on?'در حال نوشتن…':pst==='rec'&&on?'در حال ضبط ویس…':on?'آنلاین ●':(()=>{const t=+localStorage.getItem('ls');return t?'آخرین بازدید '+K.hm(t):'آفلاین'})()}
 let tTimer=0;const typing=s=>K.bc('typing',{s});
 // ----- bubbles
+function showRbar(){if(!rbar)return;rbar.style.display=replyTo?'flex':'none';rbar.innerHTML='';if(!replyTo)return;const t=h('div','fill');t.append(h('b',null,'↩ '+replyTo.who),h('span',null,' '+replyTo.t));const x=h('button','rb','✕');x.onclick=()=>{replyTo=null;showRbar()};rbar.append(t,x)}
 function expiry(m){const d=7-Math.floor((Date.now()-new Date(m.created_at))/DAY);return d>0?`${K.fa(d)} روز مانده`:'منقضی'}
-function render(m){const mine=m.sender===K.uid;const w=h('div','m '+(mine?'mine':'theirs'));let c;
- if(m.kind==='text'){c=h('div','bb');c.textContent=m.body}
+const RQ=/^⟦([^|⟧]*)\|([^⟧]*)⟧/;K.msgText=b=>(b||'').replace(RQ,'');let replyTo=null,rbar=null,miniMode=false;
+const snip=m=>m.kind==='text'?K.msgText(m.body).slice(0,60):m.kind==='sticker'?'🙂 استیکر':m.kind==='voice'?'🎤 ویس':'🎞 ویدیو';
+async function delMsg(m,w){try{if(m.media_path)await sb.storage.from('media').remove([m.media_path]);const{error}=await sb.from('messages').delete().eq('id',m.id);if(error)throw error;msgs=msgs.filter(x=>x.id!==m.id);w.remove();K.toast('پاک شد')}catch(e){K.toast('پاک نشد: '+(e.message||''))}}
+function render(m){const mine=m.sender===K.uid;const w=h('div','m '+(mine?'mine':'theirs'));w.dataset.mid=m.id;let c;
+ if(m.kind==='text'){c=h('div','bb');const q=RQ.exec(m.body||'');if(q){const qb=h('div','rq');qb.append(h('b',null,q[1]),h('span',null,q[2]));c.appendChild(qb)}c.appendChild(document.createTextNode(q?m.body.slice(q[0].length):m.body))}
  else if(m.kind==='sticker'){c=h('div','stk');const i=new Image();i.src=A(m.body);c.appendChild(i)}
  else if(m.kind==='voice'){c=h('div','bb');c.appendChild(voice(m))}
  else if(m.kind==='video'){c=videoEl(m)}
  w.appendChild(c);
- const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):''));w.appendChild(meta);if(mine&&(m.kind==='voice'||m.kind==='video')){const x=h('span','',' 🗑');x.style.cursor='pointer';x.onclick=async()=>{try{await sb.storage.from('media').remove([m.media_path]);await sb.from('messages').delete().eq('id',m.id);w.remove();K.toast('پاک شد')}catch(e){K.toast('پاک نشد')}};meta.appendChild(x)}list.appendChild(w)}
+ const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):''));w.appendChild(meta);if(!miniMode){const rp=h('span','',' ↩');rp.style.cssText='cursor:pointer;padding:0 4px';rp.onclick=()=>{replyTo={who:mine?K.myName:K.name,t:snip(m)};showRbar()};meta.appendChild(rp);
+  if(mine){const x=h('span','',' 🗑');x.style.cssText='cursor:pointer;padding:0 4px';x.onclick=()=>{if(x.dataset.s){delMsg(m,w);return}x.dataset.s=1;x.textContent=' مطمئنی؟';setTimeout(()=>{x.dataset.s='';x.textContent=' 🗑'},2500)};meta.appendChild(x)}}list.appendChild(w)}
 const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function voice(m){const d=h('div','vp','<button>▶</button><div class="bar"><i></i></div><span>'+mmss(m.video_time)+'</span>');
  const b=d.querySelector('button'),bar=d.querySelector('i');let a=null,url=null;
@@ -68,7 +73,8 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   const mic=h('button','rb','🎤');
   comp.append(bs,ta,bv,send,mic);
   ta.oninput=()=>{const e=!ta.value.trim();send.style.display=e?'none':'';mic.style.display=e?'':'none';ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';typing('typing');clearTimeout(tTimer);tTimer=setTimeout(()=>typing('idle'),2500)};
-  send.onclick=async()=>{const t=ta.value.trim();if(!t)return;ta.value='';ta.oninput();ta.style.height='auto';typing('idle');await ins({kind:'text',body:t})};
+  rbar=h('div','rpb');rbar.style.display='none';comp.parentNode.insertBefore(rbar,comp);
+  send.onclick=async()=>{const t=ta.value.trim();if(!t)return;const pre=replyTo?'⟦'+replyTo.who+'|'+replyTo.t.replace(/[|⟦⟧]/g,' ')+'⟧':'';ta.value='';ta.oninput();ta.style.height='auto';typing('idle');replyTo=null;showRbar();await ins({kind:'text',body:pre+t})};
   // hold-to-record voice
   let mr=null,chunks=[],t0=0,stream=null,iv=0,cancel=false,down=false,sy=0;
   mic.addEventListener('pointerdown',async e=>{e.preventDefault();down=true;cancel=false;sy=e.clientY;try{mic.setPointerCapture(e.pointerId)}catch(x){}
@@ -127,7 +133,7 @@ const _add=addMsg;
 
 // ----- mini chat (used under games / movies)
 K.miniChat=host=>{let alive=true;const box=h('div','mchat');const lst=h('div','msgs mini');const row=h('div','comp');const ta=h('input');ta.placeholder='پیام به '+K.name+'…';const send=h('button','rb','➤');const mic=h('button','rb','🎤');row.append(mic,ta,send);box.append(lst,row);host.appendChild(box);
- const seen=new Set();const add=m=>{if(!alive||seen.has(m.id))return;seen.add(m.id);const pl=list;list=lst;try{render(m)}finally{list=pl}lst.scrollTop=lst.scrollHeight;while(lst.children.length>14)lst.firstChild.remove()};
+ const seen=new Set();const add=m=>{if(!alive||seen.has(m.id))return;seen.add(m.id);const pl=list;list=lst;miniMode=true;try{render(m)}finally{list=pl;miniMode=false}lst.scrollTop=lst.scrollHeight;while(lst.children.length>14)lst.firstChild.remove()};
  const tmin=Date.now()-5*60*1000;msgs.filter(m=>new Date(m.created_at)>tmin).slice(-5).forEach(add);
  K.on('chatmsg',({m})=>add(m));
  const go=async()=>{const t=ta.value.trim();if(!t)return;ta.value='';await ins({kind:'text',body:t})};send.onclick=go;ta.onkeydown=e=>{if(e.key==='Enter')go()};
