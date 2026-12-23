@@ -32,7 +32,7 @@ function render(m){const mine=m.sender===K.uid;const w=h('div','m '+(mine?'mine'
  else if(m.kind==='voice'){c=h('div','bb');c.appendChild(voice(m))}
  else if(m.kind==='video'){c=videoEl(m)}
  w.appendChild(c);
- const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):''));w.appendChild(meta);list.appendChild(w)}
+ const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):''));w.appendChild(meta);if(mine&&(m.kind==='voice'||m.kind==='video')){const x=h('span','',' 🗑');x.style.cursor='pointer';x.onclick=async()=>{try{await sb.storage.from('media').remove([m.media_path]);await sb.from('messages').delete().eq('id',m.id);w.remove();K.toast('پاک شد')}catch(e){K.toast('پاک نشد')}};meta.appendChild(x)}list.appendChild(w)}
 const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function voice(m){const d=h('div','vp','<button>▶</button><div class="bar"><i></i></div><span>'+mmss(m.video_time)+'</span>');
  const b=d.querySelector('button'),bar=d.querySelector('i');let a=null,url=null;
