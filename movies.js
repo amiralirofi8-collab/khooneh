@@ -1,15 +1,17 @@
 K.mods.push(K=>{
 const sb=K.sb,h=K.h,A=K.A;const LIM=1073741824,PART=50*1048576;
 const FAST=location.hash.includes('fast');
-async function usage(){let t=0;for(const p of ['songs','voice','video']){const{data}=await sb.storage.from('media').list(p,{limit:1000});(data||[]).forEach(f=>t+=(f.metadata&&f.metadata.size)||0)}
- const{data:fl}=await sb.storage.from('media').list('movies',{limit:1000});for(const f of fl||[]){if(f.metadata){t+=f.metadata.size||0;continue}const{data}=await sb.storage.from('media').list('movies/'+f.name,{limit:1000});(data||[]).forEach(x=>t+=(x.metadata&&x.metadata.size)||0)}return t}
+async function usage(){const d={songs:0,voice:0,video:0,movies:0,other:0};
+ for(const p of ['songs','voice','video']){const{data}=await sb.storage.from('media').list(p,{limit:1000});(data||[]).forEach(f=>d[p]+=(f.metadata&&f.metadata.size)||0)}
+ const{data:fl}=await sb.storage.from('media').list('movies',{limit:1000});for(const f of fl||[]){if(f.metadata){d.movies+=f.metadata.size||0;continue}const{data}=await sb.storage.from('media').list('movies/'+f.name,{limit:1000});(data||[]).forEach(x=>d.movies+=(x.metadata&&x.metadata.size)||0)}
+ d.t=d.songs+d.voice+d.video+d.movies;return d}
 const mb=n=>(n/1048576).toFixed(n>1e8?0:1);
 const hash=s=>{let x=5381;for(const c of s)x=((x<<5)+x+c.charCodeAt(0))>>>0;return x.toString(36)};
 K.open.movies=()=>{K.panel('🎬 Movie night',async api=>{
  const body=h('div','pad');api.el.appendChild(body);
  async function draw(){body.innerHTML='';
-  const u=await usage().catch(()=>0),pc=Math.min(100,u/LIM*100);
-  const sc=h('div','card','<div class="row2"><div class="fill">فضای ذخیره‌سازی</div><div class="sub">'+mb(u)+' از ۱۰۲۴ مگابایت</div></div><div class="bar2'+(pc>=80?' warn':'')+'" style="margin-top:8px"><i style="width:'+pc+'%"></i></div>'+(pc>=80?'<div style="color:#f0b3ad;margin-top:6px;font-size:13px">⚠ فضا داره پر می‌شه؛ فیلم‌های دیده‌شده رو حذف کنید</div>':''));body.appendChild(sc);
+  const U=await usage().catch(()=>({t:0,songs:0,voice:0,video:0,movies:0})),u=U.t,pc=Math.min(100,u/LIM*100);
+  const sc=h('div','card','<div class="row2"><div class="fill">فضای ذخیره‌سازی</div><div class="sub">'+mb(u)+' از ۱۰۲۴ مگابایت</div></div><div class="bar2'+(pc>=80?' warn':'')+'" style="margin-top:8px"><i style="width:'+pc+'%"></i></div>'+(pc>=80?'<div style="color:#f0b3ad;margin-top:6px;font-size:13px">⚠ فضا داره پر می‌شه؛ فیلم‌های دیده‌شده رو حذف کنید</div>':''));sc.appendChild(h('div','sub','🎵 آهنگ‌ها '+mb(U.songs)+' · 🎤 ویس‌های چت '+mb(U.voice)+' · 🎞 ویدیوی چت '+mb(U.video)+' · 🍿 فیلم‌ها '+mb(U.movies)+' (مگابایت)')).style.cssText='margin-top:8px;line-height:1.9';body.appendChild(sc);
   const info=h('div','card','<div style="font-weight:700">آماده‌کردن فیلم (روی کامپیوتر)</div><div class="sub" style="line-height:1.9;margin-top:4px">هر تکه باید زیر ۵۰ مگابایت باشه. این دستور فیلم رو فشرده و به تکه‌های ~۱۴ دقیقه‌ای تقسیم می‌کنه (ffmpeg لازمه):</div><div dir="ltr" style="user-select:text;-webkit-user-select:text;font-size:11px;background:#10162c;border-radius:10px;padding:8px;margin-top:6px;word-break:break-all">ffmpeg -i film.mkv -vf scale=-2:480 -c:v libx264 -b:v 330k -c:a aac -b:a 64k -f segment -segment_time 840 -reset_timestamps 1 part%02d.mp4</div>');body.appendChild(info);
   const up=h('div','card');up.innerHTML='<div style="font-weight:700;margin-bottom:6px">＋ فیلم جدید</div>';const ti=h('input');ti.placeholder='اسم فیلم';ti.style.cssText='width:100%;padding:10px;border-radius:12px;border:1px solid #fff3;background:#10162c;color:#f4e9d3;font:inherit;font-size:16px;margin-bottom:8px';
   const fi=h('input');fi.type='file';fi.accept='video/*';fi.multiple=true;fi.style.cssText='width:100%;margin-bottom:8px;color:#f4e9d3';const bt=h('button','btn','آپلود');const stt=h('div','sub');stt.style.marginTop='6px';
