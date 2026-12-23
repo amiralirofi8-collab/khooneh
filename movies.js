@@ -29,7 +29,16 @@ K.open.movies=()=>{K.panel('🎬 Movie night',async api=>{
   const{data}=await sb.from('movies').select('*').order('created_at',{ascending:false});
   (data||[]).forEach(m=>{const c=h('div','card');const sz=(m.parts||[]).reduce((a,p)=>a+(p.size||0),0);c.innerHTML='<div style="font-weight:700">🍿 '+m.title+'</div><div class="sub">'+K.fa((m.parts||[]).length)+' تکه · '+mb(sz)+' MB · '+(m.uploader===K.uid?K.myName:K.name)+'</div>';
    const r=h('div','row2');r.style.marginTop='8px';const w=h('button','btn','▶ تماشا');w.onclick=()=>player(m);const d=h('button','btn g','🗑 حذف');d.onclick=async()=>{await del(m);draw()};r.append(w,d);c.appendChild(r);body.appendChild(c)});
-  if(!(data||[]).length)body.appendChild(h('div','lock sub','هنوز فیلمی نیست. جمعه‌شب فیلم بذارید 🍿'))}
+  if(!(data||[]).length)body.appendChild(h('div','lock sub','هنوز فیلمی نیست. جمعه‌شب فیلم بذارید 🍿'));
+  const used=new Set();(data||[]).forEach(m=>(m.parts||[]).forEach(p=>used.add(p.path)));
+  if(U.movies>0){const oc=h('div','card');oc.innerHTML='<div style="font-weight:700">🧹 فایل‌های نیمه‌کاره</div><div class="sub" style="line-height:1.9;margin-top:4px">فایل‌هایی که از آپلودهای ناتمام مونده و توی هیچ فیلمی نیستن، جا می‌گیرن. این دکمه فقط همین‌ها رو پاک می‌کنه، فیلم‌های سالم دست نمی‌خورن.</div>';
+   const cb=h('button','btn g','پاک‌کردن فایل‌های بی‌صاحب');cb.style.marginTop='8px';
+   cb.onclick=async()=>{cb.disabled=true;cb.textContent='در حال پاک‌کردن…';let n=0,sz=0;try{const{data:fl}=await sb.storage.from('media').list('movies',{limit:1000});const del=[];
+     for(const f of fl||[]){if(f.metadata){const p='movies/'+f.name;if(!used.has(p)){del.push(p);sz+=f.metadata.size||0}continue}
+      const{data:ch}=await sb.storage.from('media').list('movies/'+f.name,{limit:1000});(ch||[]).forEach(x=>{const p='movies/'+f.name+'/'+x.name;if(!used.has(p)){del.push(p);sz+=(x.metadata&&x.metadata.size)||0}})}
+     for(let i=0;i<del.length;i+=50){const{error}=await sb.storage.from('media').remove(del.slice(i,i+50));if(error)throw error;n+=Math.min(50,del.length-i)}
+     K.toast(n?n+' فایل پاک شد ('+mb(sz)+' مگابایت)':'فایل بی‌صاحبی پیدا نشد');draw()}catch(e){cb.disabled=false;cb.textContent='پاک‌کردن فایل‌های بی‌صاحب';K.toast('پاک نشد: '+(e.message||''))}};
+   oc.appendChild(cb);body.appendChild(oc)}}
  draw()})};
 async function del(m){try{await sb.storage.from('media').remove((m.parts||[]).map(p=>p.path));await sb.from('movies').delete().eq('id',m.id);K.toast('حذف شد')}catch(e){K.toast('حذف نشد')}}
 function player(m){let pi=0,applying=false,kt=null,fs=false;
