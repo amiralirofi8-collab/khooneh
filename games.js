@@ -135,6 +135,68 @@ function launch(g){let iv=null,inst=null,mc=null;
   if(!g.two)start(Date.now());else{box.innerHTML='<div class="lock">منتظر '+K.name+'…<br><span class="sub">'+K.name+' هم باید همین بازی رو باز کنه</span></div>';if(idx===1){net.send('hello');iv=setInterval(()=>{if(!inst)net.send('hello')},1500)}}
  },{onclose:()=>{cur=null;clearInterval(iv);inst&&inst.destroy&&inst.destroy();mc&&mc.destroy()}})}
 K.on('g',p=>{if(cur&&p.g===cur.id)cur.recv(p.t,p.d);else if(p.t==='hello'||p.t==='init'){const g=G.find(x=>x.id===p.g);if(g&&!cur)K.toast('🎮 '+K.name+' می‌خواد «'+g.name+'» بازی کنه')}});
+/* ===== Dots & Boxes ===== */
+G.push({id:'dots',name:'Dots & Boxes',two:1,make(el,net,seed){const R=rng(seed);const N=4,P=['#e8503a','#3a8fe8'];let turn=R()<.5?0:1,over=false,sc=[0,0];
+ const H=Array.from({length:N+1},()=>Array(N).fill(null)),V=Array.from({length:N},()=>Array(N+1).fill(null)),B=Array.from({length:N},()=>Array(N).fill(null));
+ el.innerHTML='<div class="gst"></div><div class="dbw"></div>';const st=el.querySelector('.gst'),wr=el.querySelector('.dbw');
+ const NS='http://www.w3.org/2000/svg',S=60,O=30;const sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 300 300');wr.appendChild(sv);
+ const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);sv.appendChild(e);return e};
+ const bx=[];for(let r=0;r<N;r++){bx[r]=[];for(let c=0;c<N;c++)bx[r][c]=mk('rect',{x:O+c*S+4,y:O+r*S+4,width:S-8,height:S-8,rx:8,fill:'transparent'})}
+ const ln={};const line=(k,x1,y1,x2,y2,f)=>{const v=mk('line',{x1,y1,x2,y2,stroke:'#ffffff22','stroke-width':8,'stroke-linecap':'round'});const hit=mk('line',{x1,y1,x2,y2,stroke:'transparent','stroke-width':30,'stroke-linecap':'round'});hit.style.cursor='pointer';hit.onclick=()=>{if(!over&&turn===net.idx&&!ln[k].d){net.send('m',{k});mv(k)}};ln[k]={v,d:false}};
+ for(let r=0;r<=N;r++)for(let c=0;c<N;c++)line('h'+r+'_'+c,O+c*S,O+r*S,O+(c+1)*S,O+r*S);
+ for(let r=0;r<N;r++)for(let c=0;c<=N;c++)line('v'+r+'_'+c,O+c*S,O+r*S,O+c*S,O+(r+1)*S);
+ for(let r=0;r<=N;r++)for(let c=0;c<=N;c++)mk('circle',{cx:O+c*S,cy:O+r*S,r:6,fill:'#f4e9d3'});
+ const info=()=>{st.innerHTML='<b style="color:'+P[net.idx]+'">'+sc[net.idx]+'</b> : <b style="color:'+P[1-net.idx]+'">'+sc[1-net.idx]+'</b> &nbsp; '+(over?'':turn===net.idx?'نوبت توئه':'نوبت '+nameOf(turn))};
+ const full=(r,c)=>H[r][c]!=null&&H[r+1][c]!=null&&V[r][c]!=null&&V[r][c+1]!=null;
+ function mv(k){const t=k[0],[r,c]=k.slice(1).split('_').map(Number);(t==='h'?H:V)[r][c]=turn;ln[k].d=true;ln[k].v.setAttribute('stroke',P[turn]);ln[k].v.setAttribute('stroke-width',10);let got=0;
+  const chk=(rr,cc)=>{if(rr>=0&&rr<N&&cc>=0&&cc<N&&B[rr][cc]==null&&full(rr,cc)){B[rr][cc]=turn;sc[turn]++;got++;bx[rr][cc].setAttribute('fill',P[turn]+'66')}};
+  if(t==='h'){chk(r-1,c);chk(r,c)}else{chk(r,c-1);chk(r,c)}
+  if(sc[0]+sc[1]===N*N){over=true;info();net.end(sc[0]>sc[1]?0:sc[1]>sc[0]?1:-1,400)}else{if(!got)turn=1-turn;info()}}
+ info();return{recv(t,d){if(t==='m'&&!over&&turn!==net.idx&&ln[d.k]&&!ln[d.k].d)mv(d.k)}}}});
+/* ===== Battleship ===== */
+G.push({id:'ship',name:'Battleship',two:1,make(el,net,seed){const R=rng(seed+net.idx*7919+Date.now()%1000);const N=7,FL=[4,3,3,2,2];let mine,ships,rdy=[false,false],turn=0,over=false,shots=Array(N*N).fill(0),eshots=Array(N*N).fill(0),sunkE=0;
+ const place=()=>{const occ=new Set();const sh=[];for(const L of FL){for(let tr=0;tr<500;tr++){const hz=R()<.5,r=Math.floor(R()*(hz?N:N-L+1)),c=Math.floor(R()*(hz?N-L+1:N));const cs=Array.from({length:L},(_,i)=>hz?r*N+c+i:(r+i)*N+c);if(cs.some(x=>occ.has(x)))continue;cs.forEach(x=>occ.add(x));sh.push(cs);break}}ships=sh;mine=Array(N*N).fill(0);sh.forEach((cs,i)=>cs.forEach(x=>mine[x]=i+1))};
+ place();
+ el.innerHTML='<div class="gst"></div><div class="sbl">دشمن</div><div class="sbd en"></div><div class="sbl">ناوگان تو</div><div class="sbd my"></div><div class="sact"></div>';
+ const st=el.querySelector('.gst'),eb=el.querySelector('.en'),mb=el.querySelector('.my'),ac=el.querySelector('.sact');
+ const ec=[],mc=[];for(let i=0;i<N*N;i++){const a=h('i');a.onclick=()=>fire(i);eb.appendChild(a);ec.push(a);mc.push(mb.appendChild(h('i')))}
+ const dm=()=>mc.forEach((c,i)=>{c.className=(mine[i]?'sh ':'')+(eshots[i]===1?'ms':eshots[i]===2?'ht':'')});
+ const de=()=>ec.forEach((c,i)=>{c.className=shots[i]===1?'ms':shots[i]===2?'ht':shots[i]===3?'sk':''});
+ const info=()=>{if(over)return;st.textContent=!rdy[net.idx]?'ناوگانت رو بچین و آماده شو':!rdy[1-net.idx]?'منتظر '+K.name+'…':turn===net.idx?'نوبت توئه — یه خونه‌ی دشمن رو بزن':'نوبت '+nameOf(turn)};
+ const btns=()=>{ac.innerHTML='';if(!rdy[net.idx]){const a=h('button','btn g','🔀 دوباره بچین');a.onclick=()=>{place();dm()};const b=h('button','btn','✔ آماده‌ام');b.onclick=()=>{rdy[net.idx]=true;net.send('rdy');btns();info();go()};ac.append(a,b)}};
+ const go=()=>{if(rdy[0]&&rdy[1]&&!over){turn=0;info()}};
+ function fire(i){if(over||!rdy[0]||!rdy[1]||turn!==net.idx||shots[i])return;shots[i]=-1;net.send('f',{i})}
+ function recvFire(i){const hit=mine[i]>0;eshots[i]=hit?2:1;let sunk=null;if(hit){const sh=ships[mine[i]-1];if(sh.every(x=>eshots[x]===2))sunk=sh}const all=ships.every(sh=>sh.every(x=>eshots[x]===2));net.send('r',{i,hit,sunk,all});dm();
+  if(all){over=true;st.textContent='💥 ناوگانت غرق شد';net.end(1-net.idx,400)}else if(!hit){turn=net.idx;info()}}
+ function recvRes(d){shots[d.i]=d.hit?2:1;if(d.sunk)d.sunk.forEach(x=>shots[x]=3);de();if(d.all){over=true;st.textContent='🎯 همه‌ی کشتی‌ها رو زدی';net.end(net.idx,400)}else if(!d.hit){turn=1-net.idx;info()}else info()}
+ dm();de();btns();info();
+ return{recv(t,d){if(t==='rdy'){rdy[1-net.idx]=true;info();go()}else if(t==='f')recvFire(d.i);else if(t==='r')recvRes(d)}}}});
+/* ===== Draw & Guess ===== */
+const WORDS=['گربه','خونه','ماه','گل','ماشین','کتاب','قلب','درخت','موز','عینک','ساعت','کلید','چتر','ستاره','قایق','هواپیما','بستنی','پیتزا','کفش','تلفن','قهوه','آفتاب','کوه','ماهی','پروانه','دوچرخه','گیتار','بادکنک','هدیه','تاج','برف','شمع','کیک','موشک','پنجره','کلاه','سیب','تخت','لپ‌تاپ','قلم'];
+G.push({id:'draw',name:'Draw & Guess',two:1,make(el,net,seed,again){const R=rng(seed);const order=shuf(WORDS.slice(),R).slice(0,6);const TOT=6,SEC=75;let round=0,sc=[0,0],tl=SEC,iv=null,col='#222',wd=4,lock=false,over=false,cvStrokes=[];
+ el.innerHTML='<div class="gst"></div><div class="dgw"></div><div class="dgt"></div><canvas class="dgc" width="600" height="600"></canvas><div class="dgtools"></div><div class="dglog"></div><div class="dgin"></div>';
+ const st=el.querySelector('.gst'),wdl=el.querySelector('.dgw'),tm=el.querySelector('.dgt'),cv=el.querySelector('canvas'),tools=el.querySelector('.dgtools'),lg=el.querySelector('.dglog'),inp=el.querySelector('.dgin'),cx=cv.getContext('2d');
+ const drawer=()=>round%2,isD=()=>drawer()===net.idx;const word=()=>order[round];
+ const clr=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,600,600)};
+ const seg=(a,b,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w*2;cx.lineCap='round';cx.lineJoin='round';cx.beginPath();cx.moveTo(a[0]*600,a[1]*600);cx.lineTo(b[0]*600,b[1]*600);cx.stroke();if(a[0]===b[0]&&a[1]===b[1]){cx.fillStyle=c;cx.beginPath();cx.arc(a[0]*600,a[1]*600,w,0,7);cx.fill()}};
+ let last=null,buf=[],bt=0;const pos=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+ const flush=()=>{if(buf.length){net.send('s',{p:buf,c:col,w:wd});buf=[]}};
+ cv.onpointerdown=e=>{if(!isD()||lock||over)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}last=pos(e);seg(last,last,col,wd);buf.push(last,last);bt=Date.now()};
+ cv.onpointermove=e=>{if(!last)return;e.preventDefault();const p=pos(e);seg(last,p,col,wd);buf.push(last,p);last=p;if(Date.now()-bt>80){flush();bt=Date.now()}};
+ const up=()=>{if(last){last=null;flush()}};cv.onpointerup=up;cv.onpointercancel=up;cv.style.touchAction='none';
+ ['#222','#e8503a','#3a8fe8','#2fa84f','#f6c343','#8a5a3a'].forEach(c=>{const b=h('button','dgc2');b.style.background=c;b.onclick=()=>{col=c};tools.appendChild(b)});
+ const er=h('button','btn g','🧽');er.onclick=()=>{col='#fff'};const w1=h('button','btn g','●');w1.onclick=()=>{wd=wd===4?9:4};const cl=h('button','btn g','🗑');cl.onclick=()=>{if(isD()){clr();net.send('c')}};const sk=h('button','btn g','⏭ رد');sk.onclick=()=>{if(isD()&&!lock)finish(-1)};tools.append(er,w1,cl,sk);
+ const say=(t,c)=>{const d=h('div',c||'',t);lg.appendChild(d);lg.scrollTop=lg.scrollHeight};
+ const gi=h('input');gi.placeholder='حدستو بنویس…';gi.style.cssText='flex:1;min-width:0;padding:10px;border-radius:12px;border:1px solid #fff3;background:#10162c;color:#f4e9d3;font:inherit;font-size:16px';const gb=h('button','btn','➤');inp.append(gi,gb);
+ const norm=s=>s.replace(/[\u200c\s]/g,'').replace(/ي/g,'ی').replace(/ك/g,'ک');
+ const guess=()=>{const t=gi.value.trim();if(!t||isD()||lock||over)return;gi.value='';net.send('g',{t});say(K.myName+': '+t,'me')};gb.onclick=guess;gi.onkeydown=e=>{if(e.key==='Enter')guess()};
+ const info=()=>{st.innerHTML='<b>'+sc[net.idx]+'</b> : <b>'+sc[1-net.idx]+'</b> <small>(دور '+K.fa(Math.min(round+1,TOT))+' از '+K.fa(TOT)+')</small>';wdl.innerHTML=isD()?'نقاش تویی! بکش: <b>'+word()+'</b>':nameOf(drawer())+' داره می‌کشه — حدس بزن!';tools.style.display=isD()?'flex':'none';inp.style.display=isD()?'none':'flex'};
+ const tick=()=>{tm.textContent='⏱ '+K.fa(Math.max(0,tl));if(tl<=0){clearInterval(iv);if(isD()&&!lock)finish(-1)}};
+ function startRound(){lock=false;clr();lg.innerHTML='';tl=SEC;clearInterval(iv);iv=setInterval(()=>{tl--;tick()},1000);tick();info()}
+ function finish(w){if(lock)return;lock=true;clearInterval(iv);net.send('nx',{w,word:word()});apply(w,word())}
+ function apply(w,wd0){lock=true;clearInterval(iv);if(w>=0)sc[w]++;say(w>=0?'✅ درست بود: «'+wd0+'»':'⏭ کلمه «'+wd0+'» بود','ok');info();setTimeout(()=>{round++;if(round>=TOT){over=true;info();net.end(sc[0]>sc[1]?0:sc[1]>sc[0]?1:-1,300)}else startRound()},2200)}
+ startRound();
+ return{destroy(){clearInterval(iv)},recv(t,d){if(t==='s'){for(let i=0;i<d.p.length;i+=2)seg(d.p[i],d.p[i+1],d.c,d.w)}else if(t==='c')clr();else if(t==='g'){say(K.name+': '+d.t);if(isD()&&!lock&&norm(d.t)===norm(word()))finish(1-net.idx)}else if(t==='nx')apply(d.w,d.word)}}}});
 K.games={reg:g=>G.push(g),launch,rng,shuf,confetti,nameOf};
 K.open.games=id=>{if(id){launch(G.find(x=>x.id===id));return}
  const SOON=[['dots','نقطه‌بازی'],['ship','کشتی‌جنگی'],['draw','نقاشی و حدس'],['back','تخته‌نرد'],['ludo','منچ'],['chess','شطرنج']].filter(([i])=>!G.some(g=>g.id===i));
