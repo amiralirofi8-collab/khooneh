@@ -293,7 +293,7 @@ K.games={reg:g=>G.push(g),launch,rng,shuf,confetti,nameOf};
 K.open.games=id=>{if(id){launch(G.find(x=>x.id===id));return}
  const SOON=[['dots','نقطه‌بازی'],['ship','کشتی‌جنگی'],['draw','نقاشی و حدس'],['back','تخته‌نرد'],['ludo','منچ'],['chess','شطرنج']].filter(([i])=>!G.some(g=>g.id===i));
  const card=(g,i,name,sub,fn,soon)=>{const c=h('div','gc'+(soon?' soon':''),'<div class="e"><img src="assets/ic_'+(ICN[i]||i)+'.webp" alt=""></div><div class="n">'+name+'</div><div class="t">'+sub+'</div>');const cl=COL[i]||['#3a6fe8','#2b49b8'];c.style.setProperty('--g1',cl[0]);c.style.setProperty('--g2',cl[1]);c.onclick=fn;return c};
- K.panel('🎮 Games',api=>{const gg=h('div','gg');api.el.appendChild(gg);
+ K.panel('بازی‌ها',api=>{const gg=h('div','gg');api.el.appendChild(gg);
   G.forEach(g=>gg.appendChild(card(g,g.id,g.name,g.two?'دو نفره':'تک‌نفره',()=>launch(g))));
   SOON.forEach(([i,n])=>gg.appendChild(card(null,i,n,'به‌زودی ✦',()=>K.toast(n+' — به‌زودی ✦'),1)))})};
 });

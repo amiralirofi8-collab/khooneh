@@ -51,8 +51,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 .pill b{color:var(--must)}
 button.pill{cursor:pointer}
 button.pill:active{transform:scale(.95)}
-.chips{display:flex;gap:6px}
-.chips .pill{flex:1;text-align:center;padding:7px 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-x}.chips::-webkit-scrollbar{display:none}
+.chips .pill{flex:none;white-space:nowrap;text-align:center;padding:7px 13px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%) translateY(20px);background:var(--cream);color:var(--navy);padding:10px 16px;border-radius:16px;font-size:13px;opacity:0;transition:.3s;z-index:6000;max-width:340px;text-align:center;direction:rtl;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 #modal{position:fixed;inset:0;background:rgba(10,14,30,.7);z-index:2500;display:none;align-items:center;justify-content:center;direction:rtl}
@@ -320,11 +320,14 @@ function startRoom(){
 $('#gn').onclick=()=>{toast('شب‌بخیر گفتی ✦');ch&&ch.send({type:'broadcast',event:'night',payload:{}})};
 $('#tg').onclick=()=>{manual=!document.body.classList.contains('night');applyTheme()};
 /* ---------- panels & helpers ---------- */
+const BS=[];let bskip=0;
+K.pushBack=fn=>{const e={fn,done:false};BS.push(e);try{history.pushState({kb:BS.length},'')}catch(x){}return()=>{if(e.done)return;e.done=true;const i=BS.indexOf(e);if(i>=0)BS.splice(i,1);if(!e.popped){bskip++;try{history.back()}catch(x){bskip--}}}};
+addEventListener('popstate',()=>{if(bskip>0){bskip--;return}const e=BS.pop();if(e&&!e.done){e.popped=true;e.done=true;e.fn()}});
 K.panel=(title,build,opts={})=>{const p=document.createElement('div');p.className='panel';
  p.innerHTML='<div class="ph"><button class="bk">→</button><div class="pt"></div><div class="pa"></div></div><div class="pc"></div>';
  const t=p.querySelector('.pt');t.append(typeof title==='string'?document.createTextNode(title):title);document.body.appendChild(p);
  const api={el:p.querySelector('.pc'),head:p.querySelector('.ph'),acts:p.querySelector('.pa'),root:p};
- api.close=()=>{if(api.closed)return;api.closed=true;opts.onclose&&opts.onclose();p.remove()};p.querySelector('.bk').onclick=api.close;
+ const unb=K.pushBack(()=>api.close());api.close=()=>{if(api.closed)return;api.closed=true;unb();opts.onclose&&opts.onclose();p.remove()};p.querySelector('.bk').onclick=api.close;
  build(api);return api};
 const urlC={};
 K.signed=async p=>{const c=urlC[p];if(c&&c.t>Date.now())return c.u;const{data,error}=await sb.storage.from('media').createSignedUrl(p,3600);if(error)throw error;urlC[p]={u:data.signedUrl,t:Date.now()+3300e3};return data.signedUrl};
