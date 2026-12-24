@@ -7,10 +7,13 @@ K.missFx=(inc)=>{const o=document.createElement('div');o.className='missfx';for(
 let lastMiss=0;K.sendMiss=async()=>{if(Date.now()-lastMiss<8000){K.toast('یه کم صبر کن 😅');return}lastMiss=Date.now();const ok=await ins({kind:'text',body:'⟦miss|⟧💗 دلم برات تنگ شده'});if(ok){K.missFx(false);K.toast('فرستاده شد 💗')}};
 {const b=document.createElement('button');b.className='pill';b.textContent='💗 دلم تنگ شده';b.onclick=()=>K.sendMiss();const cs=document.getElementById('chips');cs&&cs.appendChild(b)}
 const lastRead=()=>+(localStorage.getItem('lr')||0);
+let bnT=0;function banner(m){let b=document.getElementById('kbn');if(!b){b=h('div');b.id='kbn';b.className='kbn';document.body.appendChild(b)}
+ b.innerHTML='';const av=K.avatar(K.other);const tx=h('div','kbt');tx.append(h('b',null,K.name),h('span',null,isMiss(m)?'💗 دلم برات تنگ شده':snip(m)));b.append(av,tx);b.onclick=()=>{b.classList.remove('on');K.open.chat&&K.open.chat()};
+ requestAnimationFrame(()=>b.classList.add('on'));clearTimeout(bnT);bnT=setTimeout(()=>b.classList.remove('on'),4500)}
 function addMsg(m,live){if(ids.has(m.id))return;ids.add(m.id);msgs.push(m);K.emit('chatmsg',{m,live});
  if(pan&&list){render(m);scroll()}
  if(live&&m.sender!==K.uid&&isMiss(m)){K.missFx(true)}
- if(live&&m.sender!==K.uid){ if(pan){setRead()}else{unread++;badge();K.toast('💌 '+K.name+' پیام فرستاد');notify()} }}
+ if(live&&m.sender!==K.uid){ if(pan){setRead()}else{unread++;badge();banner(m);notify()} }}
 function markRead(){if(!list||document.visibilityState!=='visible')return;const ids=msgs.filter(m=>m.sender!==K.uid&&!m.read_at&&m.id!=null).map(m=>m.id);if(!ids.length)return;const t=new Date().toISOString();ids.forEach(id=>{const m=msgs.find(x=>x.id===id);if(m)m.read_at=t});sb.from('messages').update({read_at:t}).in('id',ids).then(()=>{},()=>{})}
 document.addEventListener('visibilitychange',()=>{try{markRead()}catch(e){}});
 function setRead(){markRead();const l=msgs.length?msgs[msgs.length-1].id:0;try{localStorage.setItem('lr',l)}catch(e){}unread=0;badge()}
