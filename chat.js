@@ -124,7 +124,7 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   const att=h('button','cb');att.innerHTML=IC.clip;att.onclick=()=>attachMenu(att);
   const ta=h('textarea');taRef=ta;ta.rows=1;ta.placeholder='Message';
   const cin=h('div','cin');cin.append(ta,bs);
-  const send=h('button','cb snd');send.innerHTML=IC.plane;send.style.display='none';['pointerdown','mousedown','touchstart'].forEach(ev=>send.addEventListener(ev,e=>{e.preventDefault()},{passive:false}));
+  const send=h('button','cb snd');send.innerHTML=IC.plane;send.style.display='none';['pointerdown','mousedown','touchstart'].forEach(ev=>send.addEventListener(ev,e=>{e.preventDefault()},{passive:false}));send.addEventListener('touchend',e=>{e.preventDefault();send.onclick&&send.onclick()},{passive:false});
   const mic=h('button','cb');mic.innerHTML=IC[vmode==='video'?'video':'mic'];
   comp.append(att,cin,send,mic);
   ta.oninput=()=>{const e=!ta.value.trim();send.style.display=e?'none':'';mic.style.display=e?'':'none';ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';typing('typing');clearTimeout(tTimer);tTimer=setTimeout(()=>typing('idle'),2500)};
