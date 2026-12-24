@@ -214,7 +214,7 @@ function draw(o){
  o.bub.style.left=o.x+'px';o.bub.style.top=(o.y-air-z[1]*k-4)+'px';
 }
 function startGram(o,max){if(!o)return;if(o.gram){o.gram.max=Math.max(o.gram.max,max);return}o.gram={f:1,t:0,max,idle:0};const g=$('#gram');if(g)g.style.visibility='hidden'}
-function endGram(o){if(!o||!o.gram)return;o.gram=null;o.x=272;o.y=WALKY+2;o.tx=o.x;o.ty=o.y;o.q=[];o.moving=false;const g=$('#gram');if(g)g.style.visibility=''}
+function endGram(o){if(!o||!o.gram)return;o.gram=null;o.x=272;o.y=WALKY+2;o.tx=o.x;o.ty=o.y;o.q=[];o.moving=false;o.idle=rnd(.3,.9);const g=$('#gram');if(g)g.style.visibility=''}
 const cpl=new Image();cpl.className='cpl';$('#dolls').appendChild(cpl);
 const amenu=document.createElement('div');amenu.id='amenu';amenu.innerHTML='<button class="pill" data-k="kiss">💋 بوسه</button><button class="pill" data-k="sit">🪑 نشستن</button><button class="pill" data-k="dance">💃 رقص</button>';$('#app').appendChild(amenu);
 amenu.onclick=e=>{const k=e.target.dataset.k;amenu.classList.remove('on');if(k)startAct(k)};
@@ -224,7 +224,7 @@ function startAct(k,remote){
  Object.values(dolls).forEach(o=>{if(o.gram)endGram(o)});
  K.act={k,t:0};cpl.style.display='block'}
 function endAct(){if(!K.act)return;K.act=null;cpl.style.display='none';
- const b=dolls.boy,g=dolls.girl;if(b){b.x=CP.x-28;b.y=CP.y;b.tx=b.x;b.ty=b.y;b.q=[];b.idle=rnd(4,8)}if(g){g.x=CP.x+28;g.y=CP.y;g.tx=g.x;g.ty=g.y;g.q=[];g.idle=rnd(4,8)}}
+ const b=dolls.boy,g=dolls.girl;if(b){b.x=CP.x-28;b.y=CP.y;b.tx=b.x;b.ty=b.y;b.q=[];b.idle=rnd(.3,.9)}if(g){g.x=CP.x+28;g.y=CP.y;g.tx=g.x;g.ty=g.y;g.q=[];g.idle=rnd(.3,.9)}}
 K.on('act',p=>startAct(p.k,true));K.on('actend',()=>endAct());
 K.on('gram',p=>{const o=dolls[p.role];if(o)startGram(o,p.max)});K.on('gramend',p=>{endGram(dolls[p.role])});
 function actDraw(dt){
@@ -232,7 +232,7 @@ function actDraw(dt){
  if(!n){name='c'+OF+'K';n=NF[name];bob=true}
  let f;
  if(a.k==='dance'){f=bob?3:Math.floor(a.t/.55)%n+1;if(a.t>45&&K.audio&&K.audio.paused)endAct()}
- else{f=Math.min(n,Math.floor(a.t/.5)+1);if(a.t>n*.5+2.6)endAct()}
+ else{f=Math.min(n,Math.floor(a.t/.5)+1);if(a.t>n*.5+.9)endAct()}
  if(!K.act)return;
  const nm=name+f,z=SZ[nm];if(!z)return;
  const k=150/340*(0.78+Math.min(1,Math.max(0,(CP.y-FY0)/(FY1-FY0)))*0.30),up=bob?Math.abs(Math.sin(a.t*5))*6:0;

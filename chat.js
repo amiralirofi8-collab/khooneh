@@ -119,12 +119,12 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   const att=h('button','cb');att.innerHTML=IC.clip;att.onclick=()=>attachMenu(att);
   const ta=h('textarea');taRef=ta;ta.rows=1;ta.placeholder='Message';
   const cin=h('div','cin');cin.append(ta,bs);
-  const send=h('button','cb snd');send.innerHTML=IC.plane;send.style.display='none';
+  const send=h('button','cb snd');send.innerHTML=IC.plane;send.style.display='none';['pointerdown','mousedown','touchstart'].forEach(ev=>send.addEventListener(ev,e=>{e.preventDefault()},{passive:false}));
   const mic=h('button','cb');mic.innerHTML=IC[vmode==='video'?'video':'mic'];
   comp.append(att,cin,send,mic);
   ta.oninput=()=>{const e=!ta.value.trim();send.style.display=e?'none':'';mic.style.display=e?'':'none';ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';typing('typing');clearTimeout(tTimer);tTimer=setTimeout(()=>typing('idle'),2500)};
   rbar=h('div','rpb');rbar.style.display='none';comp.parentNode.insertBefore(rbar,comp);
-  send.onclick=async()=>{const t=ta.value.trim();if(!t)return;if(editing){const m=editing,q=RQ.exec(m.body||'');editing=null;ta.value='';ta.oninput();ta.style.height='auto';showRbar();await patchMsg(m,{body:(q?q[0]:'')+t,edited:true});return}const pre=replyTo?'⟦'+replyTo.who+'|'+replyTo.t.replace(/[|⟦⟧]/g,' ')+'⟧':'';ta.value='';ta.oninput();ta.style.height='auto';typing('idle');replyTo=null;showRbar();await ins({kind:'text',body:pre+t})};
+  send.onclick=async()=>{const t=ta.value.trim();if(!t)return;if(editing){const m=editing,q=RQ.exec(m.body||'');editing=null;ta.value='';ta.oninput();ta.style.height='auto';ta.focus({preventScroll:true});showRbar();await patchMsg(m,{body:(q?q[0]:'')+t,edited:true});return}const pre=replyTo?'⟦'+replyTo.who+'|'+replyTo.t.replace(/[|⟦⟧]/g,' ')+'⟧':'';ta.value='';ta.oninput();ta.style.height='auto';ta.focus({preventScroll:true});typing('idle');replyTo=null;showRbar();await ins({kind:'text',body:pre+t})};
   // hold-to-record voice
   let mr=null,chunks=[],t0=0,stream=null,iv=0,cancel=false,down=false,sy=0;
   let hold=null,vs=null,sx0=0;

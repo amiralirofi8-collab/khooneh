@@ -28,5 +28,5 @@ K.open.music=async()=>{await load();K.panel('♪ Music',api=>{
  async function swap(a,b){const A=songs[a],B=songs[b];const pa=A.position,pb=B.position;await sb.from('songs').update({position:pb===pa?pb+1:pb}).eq('id',A.id);await sb.from('songs').update({position:pa}).eq('id',B.id);await load();draw()}
  api.draw=draw;draw();
  au.ontimeupdate=()=>{const i=api.el.querySelector('.bar2 i');if(i&&au.duration)i.style.width=au.currentTime/au.duration*100+'%'};
- },{onclose:()=>{pl=null}})};
+ },{onclose:()=>{pl=null;try{K.gram&&K.gram(false)}catch(e){}}})};
 });
