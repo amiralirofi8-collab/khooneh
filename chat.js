@@ -2,9 +2,14 @@ K.mods.push(K=>{
 const sb=K.sb,h=K.h,A=K.A;
 let msgs=[],ids=new Set(),pan=null,list=null,status=null,pst='idle',unread=0;
 const DAY=864e5;
+const isMiss=m=>m.kind==='text'&&/^⟦miss\|⟧/.test(m.body||'');
+K.missFx=(inc)=>{const o=document.createElement('div');o.className='missfx';for(let i=0;i<22;i++){const s=document.createElement('i');s.textContent=['💗','💖','💕','❤️'][i%4];s.style.left=(5+Math.random()*90)+'%';s.style.animationDelay=(Math.random()*1.4)+'s';s.style.fontSize=(18+Math.random()*26)+'px';o.appendChild(s)}document.body.appendChild(o);setTimeout(()=>o.remove(),4200);if(inc){try{navigator.vibrate&&navigator.vibrate([200,100,200,100,400])}catch(e){}K.toast('💗 '+K.name+' دلش برات تنگ شده')}};
+let lastMiss=0;K.sendMiss=async()=>{if(Date.now()-lastMiss<8000){K.toast('یه کم صبر کن 😅');return}lastMiss=Date.now();const ok=await ins({kind:'text',body:'⟦miss|⟧💗 دلم برات تنگ شده'});if(ok){K.missFx(false);K.toast('فرستاده شد 💗')}};
+{const b=document.createElement('button');b.className='pill';b.textContent='💗 دلم تنگ شده';b.onclick=()=>K.sendMiss();const cs=document.getElementById('chips');cs&&cs.appendChild(b)}
 const lastRead=()=>+(localStorage.getItem('lr')||0);
 function addMsg(m,live){if(ids.has(m.id))return;ids.add(m.id);msgs.push(m);K.emit('chatmsg',{m,live});
  if(pan&&list){render(m);scroll()}
+ if(live&&m.sender!==K.uid&&isMiss(m)){K.missFx(true)}
  if(live&&m.sender!==K.uid){ if(pan){setRead()}else{unread++;badge();K.toast('💌 '+K.name+' پیام فرستاد');notify()} }}
 function markRead(){if(!list||document.visibilityState!=='visible')return;const ids=msgs.filter(m=>m.sender!==K.uid&&!m.read_at&&m.id!=null).map(m=>m.id);if(!ids.length)return;const t=new Date().toISOString();ids.forEach(id=>{const m=msgs.find(x=>x.id===id);if(m)m.read_at=t});sb.from('messages').update({read_at:t}).in('id',ids).then(()=>{},()=>{})}
 document.addEventListener('visibilitychange',()=>{try{markRead()}catch(e){}});
@@ -70,7 +75,7 @@ function gestures(m,w){let sx=0,sy=0,lp=null,sw=false,dx=0;const ic=h('div','swi
  w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end)}
 function reactRow(m,w){const r=m.reactions||{};const g={};Object.entries(r).forEach(([u,v])=>{(g[v]=g[v]||[]).push(u)});const ks=Object.keys(g);if(!ks.length)return;const row=h('div','rx');ks.forEach(v=>{const ch=h('button','rxc'+(g[v].includes(K.uid)?' me':''));if(v[0]==='s'){const i=new Image();i.src=A(v.slice(2));ch.appendChild(i)}else ch.appendChild(document.createTextNode(v.slice(2)));if(g[v].length>1)ch.appendChild(h('small',null,K.fa(g[v].length)));ch.onclick=e=>{e.stopPropagation();react(m,v)};row.appendChild(ch)});w.appendChild(row)}
 function render(m){const mine=m.sender===K.uid;const w=h('div','m '+(mine?'mine':'theirs'));w.dataset.mid=m.id;let c;
- if(m.kind==='text'){c=h('div','bb');const q=RQ.exec(m.body||'');if(q){const qb=h('div','rq');qb.append(h('b',null,q[1]),h('span',null,q[2]));c.appendChild(qb)}c.appendChild(document.createTextNode(q?m.body.slice(q[0].length):m.body))}
+ if(m.kind==='text'){c=h('div','bb'+(isMiss(m)?' miss':''));const q=RQ.exec(m.body||'');if(q&&q[1]!=='miss'){const qb=h('div','rq');qb.append(h('b',null,q[1]),h('span',null,q[2]));c.appendChild(qb)}c.appendChild(document.createTextNode(q?m.body.slice(q[0].length):m.body))}
  else if(m.kind==='sticker'){c=h('div','stk');const i=new Image();i.src=A(m.body);c.appendChild(i)}
  else if(m.kind==='voice'){c=h('div','bb');c.appendChild(voice(m))}
  else if(m.kind==='video'){c=videoEl(m)}
@@ -214,3 +219,4 @@ K.miniChat=host=>{let alive=true;const box=h('div','mchat');const lst=h('div','m
  const stop=()=>{down=false;if(mr&&mr.state==='recording')mr.stop()};mic.addEventListener('pointerup',stop);mic.addEventListener('pointercancel',stop);
  return{destroy(){alive=false;stop()}}};
 });
+
