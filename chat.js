@@ -27,6 +27,13 @@ function upd(){if(!status)return;const on=K.partnerOnline();
  status.textContent=pst==='typing'&&on?'در حال نوشتن…':pst==='rec'&&on?'در حال ضبط ویس…':on?'آنلاین ●':(()=>{const t=+localStorage.getItem('ls');return t?'آخرین بازدید '+K.hm(t):'آفلاین'})()}
 let tTimer=0;const typing=s=>K.bc('typing',{s});
 // ----- bubbles
+function attachMenu(btn){closeMenu();if(!boxRef)return;const o=h('div','mov');o.onclick=e=>{if(e.target===o)o.remove()};const card=h('div','mcard2 am');o.appendChild(card);
+ const it=(t,f)=>{const b=h('button','btn g',t);b.onclick=()=>{o.remove();f()};card.appendChild(b)};
+ it('📸 آلبوم عکس',()=>K.open.album&&K.open.album());
+ it('🎮 بازی‌ها',()=>K.open.games&&K.open.games());
+ const cam=(()=>{try{return localStorage.getItem('vcam')||'user'}catch(e){return'user'}})();
+ it('🔄 دوربین ویدیو مسیج: '+(cam==='user'?'جلو':'عقب')+' (بزن تا عوض شه)',()=>{const n=cam==='user'?'environment':'user';try{localStorage.setItem('vcam',n)}catch(e){}K.toast('دوربین '+(n==='user'?'جلو':'عقب'))});
+ boxRef.appendChild(o)}
 function showRbar(){if(!rbar)return;const on=replyTo||editing;rbar.style.display=on?'flex':'none';rbar.innerHTML='';if(!on)return;const t=h('div','fill');if(editing)t.append(h('b',null,'✏ ویرایش پیام'),h('span',null,' '+snip(editing)));else t.append(h('b',null,'↩ '+replyTo.who),h('span',null,' '+replyTo.t));const x=h('button','rb','✕');x.onclick=()=>{if(editing&&taRef){taRef.value='';taRef.oninput&&taRef.oninput()}replyTo=null;editing=null;showRbar()};rbar.append(t,x)}
 function expiry(m){const d=7-Math.floor((Date.now()-new Date(m.created_at))/DAY);return d>0?`${K.fa(d)} روز مانده`:'منقضی'}
 const RQ=/^⟦([^|⟧]*)\|([^⟧]*)⟧/;K.msgText=b=>(b||'').replace(RQ,'');let replyTo=null,rbar=null,miniMode=false;
@@ -67,7 +74,7 @@ function render(m){const mine=m.sender===K.uid;const w=h('div','m '+(mine?'mine'
  else if(m.kind==='voice'){c=h('div','bb');c.appendChild(voice(m))}
  else if(m.kind==='video'){c=videoEl(m)}
  w.appendChild(c);
- const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):'')+(m.edited?' · ویرایش‌شده':'')+(m.pinned?' · 📌':''));w.appendChild(meta);if(mine&&!miniMode){const tk=h('span','tick'+(m.read_at?' seen':''),m.read_at?' ✓✓':' ✓');meta.appendChild(tk)}
+ const meta=h('div','meta',K.hm(m.created_at)+((m.kind==='voice'||m.kind==='video')?' · '+expiry(m):'')+(m.edited?' · ویرایش‌شده':'')+(m.pinned?' · 📌':''));if(m.kind==='text'||m.kind==='sticker'&&0){c.appendChild(meta);meta.classList.add('in')}else w.appendChild(meta);if(mine&&!miniMode){const tk=h('span','tick'+(m.read_at?' seen':''),m.read_at?' ✓✓':' ✓');meta.appendChild(tk)}
  if(!miniMode){reactRow(m,w);gestures(m,w)}
  if(redrawing){redrawing.replaceWith(w);redrawing=null}else list.appendChild(w)}
 const mmss=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -87,6 +94,12 @@ const ext=t=>t.includes('mp4')?'mp4':t.includes('ogg')?'ogg':'webm';
 async function sendMedia(kind,blob,dur,heart){const mt=(blob.type||'').split(';')[0]||'application/octet-stream';const p=`${kind}/${Date.now()}_${K.uid.slice(0,6)}.${ext(mt)}`;
  try{K.toast('در حال ارسال…');await K.upload(p,blob,mt);await ins({kind,media_path:p,video_time:dur,heart:!!heart})}catch(e){K.toast('آپلود نشد: '+(e.message||e.error||JSON.stringify(e)).slice(0,120))}}
 // ----- chat panel
+const IC={clip:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 01-7.8-7.8l9.2-9.2a3.7 3.7 0 115.2 5.2l-9.2 9.2a1.8 1.8 0 01-2.6-2.6l8.5-8.5"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>',
+ video:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="6"/><circle cx="12" cy="12" r="4.2"/></svg>',
+ plane:'<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M3.4 11.3l16.5-7.2c.8-.3 1.5.4 1.2 1.2l-5.2 15.2c-.3.9-1.5 1-2 .2l-3.2-4.8-4.4-1.6c-1-.4-1-1.7.1-2z"/></svg>',
+ face:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.5c1 1.3 2.4 2 4 2s3-.7 4-2M9 9.5h.01M15 9.5h.01"/></svg>'};
+let vmode=(()=>{try{return localStorage.getItem('vmode')||'voice'}catch(e){return'voice'}})();
 const WP=['w0','w1','w2','w3'];
 K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}
  const hd=h('div','row2');hd.appendChild(K.avatar(K.other));const tt=h('div','tt','<div class="n">'+K.name+'</div><div class="s"></div>');hd.appendChild(tt);status=tt.querySelector('.s');
@@ -98,27 +111,44 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   const comp=h('div','comp');box.appendChild(comp);
   const rec=h('div','rec');comp.appendChild(rec);const sheet=h('div','sheet');comp.appendChild(sheet);
   for(const p of ['s1','s2','s3']){for(let i=1;i<=(p==='s3'?8:12);i++){const im=new Image();im.src=A(p+'_'+i);im.onclick=()=>{sheet.classList.remove('on');ins({kind:'sticker',body:p+'_'+i})};sheet.appendChild(im)}}
-  const bs=h('button','rb ghost','😊');bs.onclick=()=>sheet.classList.toggle('on');
-  const bv=h('button','rb ghost','🎥');bv.onclick=videoRec;
-  const ta=h('textarea');taRef=ta;ta.rows=1;ta.placeholder='Message…';
-  const send=h('button','rb','➤');send.style.display='none';
-  const mic=h('button','rb','🎤');
-  comp.append(bs,ta,bv,send,mic);
+  const bs=h('button','cin-b');bs.innerHTML=IC.face;bs.onclick=()=>sheet.classList.toggle('on');
+  const att=h('button','cb');att.innerHTML=IC.clip;att.onclick=()=>attachMenu(att);
+  const ta=h('textarea');taRef=ta;ta.rows=1;ta.placeholder='Message';
+  const cin=h('div','cin');cin.append(ta,bs);
+  const send=h('button','cb snd');send.innerHTML=IC.plane;send.style.display='none';
+  const mic=h('button','cb');mic.innerHTML=IC[vmode==='video'?'video':'mic'];
+  comp.append(att,cin,send,mic);
   ta.oninput=()=>{const e=!ta.value.trim();send.style.display=e?'none':'';mic.style.display=e?'':'none';ta.style.height='auto';ta.style.height=Math.min(110,ta.scrollHeight)+'px';typing('typing');clearTimeout(tTimer);tTimer=setTimeout(()=>typing('idle'),2500)};
   rbar=h('div','rpb');rbar.style.display='none';comp.parentNode.insertBefore(rbar,comp);
   send.onclick=async()=>{const t=ta.value.trim();if(!t)return;if(editing){const m=editing,q=RQ.exec(m.body||'');editing=null;ta.value='';ta.oninput();ta.style.height='auto';showRbar();await patchMsg(m,{body:(q?q[0]:'')+t,edited:true});return}const pre=replyTo?'⟦'+replyTo.who+'|'+replyTo.t.replace(/[|⟦⟧]/g,' ')+'⟧':'';ta.value='';ta.oninput();ta.style.height='auto';typing('idle');replyTo=null;showRbar();await ins({kind:'text',body:pre+t})};
   // hold-to-record voice
   let mr=null,chunks=[],t0=0,stream=null,iv=0,cancel=false,down=false,sy=0;
-  mic.addEventListener('pointerdown',async e=>{e.preventDefault();down=true;cancel=false;sy=e.clientY;try{mic.setPointerCapture(e.pointerId)}catch(x){}
+  let hold=null,vs=null,sx0=0;
+  const toggleMode=()=>{vmode=vmode==='video'?'voice':'video';try{localStorage.setItem('vmode',vmode)}catch(e){}mic.innerHTML=IC[vmode==='video'?'video':'mic'];K.toast(vmode==='video'?'برای ضبط ویدیو مسیج نگه دار. برای برگشت به ویس، یک بار بزن':'برای ضبط ویس نگه دار. برای ویدیو مسیج، یک بار بزن')};
+  mic.addEventListener('pointerdown',e=>{e.preventDefault();down=true;cancel=false;sy=e.clientY;sx0=e.clientX;try{mic.setPointerCapture(e.pointerId)}catch(x){}
+   hold=setTimeout(()=>{hold=null;vmode==='video'?startVideo():startVoice()},230)});
+  const startVoice=async()=>{
    try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(x){K.toast('اجازه‌ی میکروفون داده نشده');down=false;return}
    if(!down){stream.getTracks().forEach(t=>t.stop());return}
    const mime=pick(['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg']);mr=new MediaRecorder(stream,mime?{mimeType:mime}:{});chunks=[];
    mr.ondataavailable=ev=>ev.data.size&&chunks.push(ev.data);
    mr.onstop=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(iv);rec.classList.remove('on');typing('idle');const dur=(Date.now()-t0)/1000;if(!cancel&&dur>=.8)sendMedia('voice',new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'}),dur);else if(!cancel)K.toast('خیلی کوتاه بود')};
-   t0=Date.now();mr.start();typing('rec');rec.classList.add('on');iv=setInterval(()=>{const s=(Date.now()-t0)/1000;rec.textContent='🔴 '+mmss(s)+(cancel?' — رها کن تا لغو شه':' — برای لغو بکش بالا');if(s>180)stopRec()},250)});
+   t0=Date.now();mr.start();typing('rec');rec.classList.add('on');iv=setInterval(()=>{const s=(Date.now()-t0)/1000;rec.textContent='🔴 '+mmss(s)+(cancel?' — رها کن تا لغو شه':' — برای لغو بکش بالا');if(s>180)stopRec()},250)};
   const stopRec=()=>{down=false;if(mr&&mr.state==='recording')mr.stop()};
-  mic.addEventListener('pointermove',e=>{if(down)cancel=sy-e.clientY>70});
-  mic.addEventListener('pointerup',stopRec);mic.addEventListener('pointercancel',()=>{cancel=true;stopRec()});
+  mic.addEventListener('pointermove',e=>{if(!down)return;if(vs){const dy=sy-e.clientY,dx=sx0-e.clientX;if(!vs.locked&&dy>70){vs.locked=true;vs.upd()}vs.cancel=!vs.locked&&dx>90;vs.upd()}else cancel=sy-e.clientY>70});
+  mic.addEventListener('pointerup',()=>{if(hold){clearTimeout(hold);hold=null;down=false;toggleMode();return}if(vs){down=false;if(!vs.locked)vs.finish(!vs.cancel);return}stopRec()});
+  mic.addEventListener('pointercancel',()=>{if(hold){clearTimeout(hold);hold=null;down=false;return}if(vs){down=false;if(!vs.locked)vs.finish(false);return}cancel=true;stopRec()});
+  async function startVideo(){const cam=(()=>{try{return localStorage.getItem('vcam')||'user'}catch(e){return'user'}})();let stream;
+   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:cam,width:{ideal:480},height:{ideal:480}},audio:true})}catch(x){K.toast('اجازه‌ی دوربین/میکروفون داده نشده');down=false;return}
+   if(!down){stream.getTracks().forEach(t=>t.stop());return}
+   const ov=h('div','vho');ov.innerHTML='<div class="vhc"><video playsinline muted autoplay></video></div><div class="vht">🔴 0:00</div><div class="vhh"></div><div class="vhb"></div>';boxRef.appendChild(ov);
+   const v=ov.querySelector('video');v.srcObject=stream;v.play().catch(()=>{});const tt=ov.querySelector('.vht'),hh=ov.querySelector('.vhh'),bb=ov.querySelector('.vhb');
+   const mime=pick(['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']);const mr2=new MediaRecorder(stream,Object.assign({videoBitsPerSecond:900000,audioBitsPerSecond:64000},mime?{mimeType:mime}:{}));const ch2=[];let t1=Date.now(),send2=false;
+   mr2.ondataavailable=ev=>ev.data.size&&ch2.push(ev.data);
+   mr2.onstop=()=>{clearInterval(tv);stream.getTracks().forEach(t=>t.stop());ov.remove();vs=null;typing('idle');const dur=(Date.now()-t1)/1000;if(send2&&dur>=.8)sendMedia('video',new Blob(ch2,{type:mr2.mimeType||mime||'video/webm'}),Math.min(30,dur),false);else if(send2)K.toast('خیلی کوتاه بود')};
+   const S={locked:false,cancel:false,finish(ok){send2=ok;if(mr2.state==='recording')mr2.stop();else ov.remove()},upd(){hh.textContent=S.locked?'':(S.cancel?'رها کن تا لغو شه':'← بکش چپ: لغو   ↑ بکش بالا: قفل');ov.classList.toggle('cx',S.cancel);if(S.locked&&!bb.children.length){const x=h('button','btn g','✕ لغو');x.onclick=()=>{vs&&vs.finish(false)};const s=h('button','btn','➤ ارسال');s.onclick=()=>{vs&&vs.finish(true)};bb.append(x,s)}}};
+   const tb=h('button','vhf','🔦');tb.onclick=async()=>{const tr=stream.getVideoTracks()[0];try{const on=!tb.classList.contains('on');await tr.applyConstraints({advanced:[{torch:on}]});tb.classList.toggle('on',on)}catch(e){K.toast('فلش فقط با دوربین عقب (اندروید) کار می‌کنه')}};ov.appendChild(tb);
+   vs=S;S.upd();mr2.start();typing('rec');const tv=setInterval(()=>{const s=(Date.now()-t1)/1000;tt.textContent='🔴 '+mmss(s);if(s>=30)S.finish(true)},200)}
   upd();if(loadErr){list.appendChild(h('div','lock','⚠ پیام‌ها لود نشدن:<br><span class="sub">'+(loadErr.message||'')+'</span><br><span class="sub">دکمه‌ی 🩺 بالا رو بزن</span>'))}msgs.forEach(render);updatePins();scroll();setRead();
  },{onclose:()=>{pan=null;list=null;status=null;pinbar=null;boxRef=null;taRef=null;editing=null;replyTo=null;typing('idle')}});
  pan.el.addEventListener('click',()=>{});
