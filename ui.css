@@ -296,3 +296,25 @@ body.cute .pill:active,body.cute .btn:active,body.cute .gc:active{transform:scal
 .kbn.on{transform:none}.kbn .av,.kbn img{width:38px;height:38px;border-radius:50%;flex:none}
 .kbt{min-width:0;display:flex;flex-direction:column}.kbt b{font-size:14px}.kbt span{font-size:13px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.cute .kbn{background:rgba(58,28,84,.95);border-color:#ff9ec755}
+.gfo{position:fixed;inset:0;z-index:9200;background:#000a;backdrop-filter:blur(6px);display:grid;place-items:center;padding:20px}
+.gfc{width:min(340px,100%);background:#171a31;border:1px solid #ffffff18;border-radius:26px;padding:26px 22px 20px;text-align:center;color:#f4e9d3;direction:rtl;animation:gfp .45s cubic-bezier(.2,1.2,.3,1)}
+@keyframes gfp{from{transform:scale(.7);opacity:0}}
+.gfe{font-size:54px;animation:gfw 1.6s ease-in-out infinite}@keyframes gfw{50%{transform:rotate(-8deg) scale(1.06)}}
+.gfc b{display:block;font-size:17px;margin:6px 0 4px}.gfc p{font-size:16px;line-height:1.9;margin:8px 0 18px;opacity:.92}
+.gfb{display:flex;gap:10px}.gfb button{flex:1;height:46px;border:0;border-radius:23px;font:inherit;font-weight:600;cursor:pointer}.gfx{background:#ffffff14;color:#f4e9d3}.gfs{background:#8d45f6;color:#fff}
+body.cute .gfc{background:#2d1b48;border-color:#ff9ec744}body.cute .gfs{background:#ff7eb8}
+/* bond */
+.bnd{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;padding:0 0 2px}
+.bnd button{display:flex;align-items:center;gap:7px;min-width:0;height:46px;border-radius:14px;border:1px solid #ffffff14;background:#ffffff0d;color:#f4e9d3;font:inherit;font-size:11.5px;padding:0 9px;cursor:pointer;text-align:start;direction:rtl}
+.bnd i{font-style:normal;font-size:21px;flex:none}.bnd span{display:flex;flex-direction:column;line-height:1.35;min-width:0;overflow:hidden}.bnd small{opacity:.55;font-size:10px}
+body.cute .bnd button{background:#ff9ec71f;border-color:#ff9ec740}
+.bso{position:fixed;inset:0;z-index:9100;background:#000b;backdrop-filter:blur(6px);display:flex;align-items:flex-end}
+.bsc{width:100%;background:#14172c;border-radius:24px 24px 0 0;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:12px;color:#f4e9d3;direction:rtl;max-height:90vh;overflow:auto}
+.bsc b{font-size:16px;text-align:center}.bsc p{margin:0;text-align:center;opacity:.65;font-size:13px}.bse{font-size:54px;text-align:center}
+.bsg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.bsm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px;border-radius:16px;border:2px solid transparent;background:#ffffff0d;color:#f4e9d3;font:inherit;font-size:24px;cursor:pointer}.bsm small{font-size:10px;opacity:.7;text-align:center}.bsm.on{border-color:#8d45f6;background:#8d45f62e}
+.bsok{height:48px;border:0;border-radius:24px;background:#8d45f6;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}.bsok:disabled{opacity:.5}.bsx{height:42px;border:0;border-radius:21px;background:#ffffff14;color:#f4e9d3;font:inherit;cursor:pointer;padding:0 14px}
+.bsc input,.bsc textarea{width:100%;box-sizing:border-box;border-radius:14px;border:1px solid #ffffff1c;background:#0c0e1f;color:#f4e9d3;font:inherit;font-size:16px;padding:12px;outline:0;direction:rtl}.bsq{display:flex;gap:6px;flex-wrap:wrap}
+.ltr .ltb{white-space:pre-wrap;line-height:2;font-size:17px;background:#ffffff08;border-radius:16px;padding:16px;animation:gfp .5s}.lts{text-align:end;opacity:.6;font-size:13px}
+.ltw{padding:14px;display:flex;flex-direction:column;gap:10px}.ltc{background:#161a30;border:1px solid #ffffff10;border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:4px}.ltc.new{border-color:#8d45f6;box-shadow:0 0 22px #8d45f633}.ltc small{opacity:.6;font-size:12px}
+.ltk,.ltd{align-self:flex-start;margin-top:6px;height:38px;border:0;border-radius:19px;background:#8d45f6;color:#fff;font:inherit;padding:0 18px;cursor:pointer}.ltd{background:#ffffff14;color:#f4a0a0;margin-inline-start:6px}
+body.cute .bsok,body.cute .ltk{background:#ff7eb8}body.cute .bsc,body.cute .ltc{background:#2d1b48}

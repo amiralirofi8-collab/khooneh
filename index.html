@@ -99,7 +99,7 @@ button.pill:active{transform:scale(.95)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.K={mods:[],open:{},ev:{}};K.on=(e,f)=>{(K.ev[e]=K.ev[e]||[]).push(f)};K.emit=(e,p)=>(K.ev[e]||[]).forEach(f=>{try{f(p)}catch(x){console.error(x)}});</script>
-<script src="chat.js"></script><script src="push.js"></script><script src="album.js"></script><script src="daily.js"></script><script src="weather.js"></script><script src="settings.js"></script><script src="diary.js"></script><script src="music.js"></script><script src="movies.js"></script><script src="games.js"></script>
+<script src="chat.js"></script><script src="push.js"></script><script src="album.js"></script><script src="daily.js"></script><script src="weather.js"></script><script src="settings.js"></script><script src="life.js"></script><script src="bond.js"></script><script src="diary.js"></script><script src="music.js"></script><script src="movies.js"></script><script src="games.js"></script>
 
 <script>
 const SB_URL='https://opnbsizfhmggnrrhxqtk.supabase.co',SB_KEY='sb_publishable_J5Ph0mN2_BSHqkSArT4A_Q_7ffhZNSf';
@@ -372,7 +372,7 @@ function scheduleAsk(){clearTimeout(catTimer);catTimer=setTimeout(catAsk,FAST?10
 function catTap(){
  const n=cat.need;
  if(!n){cat.st='lick';csprite('lick');csay('میو ♥',1800);setTimeout(()=>cat.st='idle',1800);return}
- if(n==='food'){cat.st='eat';bowlF.src=A('bowlf1');csprite('eat1');let f=0;const iv=setInterval(()=>{csprite(f++%2?'eat1':'eat2')},350);setTimeout(()=>{clearInterval(iv);cat.need='water';cat.st='ask';csprite('beg');csay(ASK.water[0],6000)},2600)}
+ if(n==='food'){cat.st='eat';bowlF.src=A('bowlf1');csprite('eat1');let f=0;const iv=setInterval(()=>{csprite(f++%2?'eat1':'eat2')},350);setTimeout(()=>{clearInterval(iv);K.emit('catfed');cat.need='water';cat.st='ask';csprite('beg');csay(ASK.water[0],6000)},2600)}
  else if(n==='water'){cat.st='drink';bowlW.src=A('bowlw1');csprite('drink');setTimeout(()=>{cat.need='pet';cat.pets=0;cat.st='ask';csprite('meow');csay(ASK.pet[0],6000)},2400)}
  else if(n==='pet'){cat.pets++;csprite('pet');if(cat.pets>=3){csay('پررر… ♥ ♥ ♥',3000);cat.need=null;cat.st='purr';setTimeout(()=>{cat.st='idle';csprite('sleep');scheduleAsk()},3200)}else csay('♥',900)}
 }
