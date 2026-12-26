@@ -10,7 +10,7 @@ const lastRead=()=>+(localStorage.getItem('lr')||0);
 let bnT=0;function banner(m){let b=document.getElementById('kbn');if(!b){b=h('div');b.id='kbn';b.className='kbn';document.body.appendChild(b)}
  b.innerHTML='';const av=K.avatar(K.other);const tx=h('div','kbt');tx.append(h('b',null,K.name),h('span',null,isMiss(m)?'💗 دلم برات تنگ شده':snip(m)));b.append(av,tx);b.onclick=()=>{b.classList.remove('on');K.open.chat&&K.open.chat()};
  requestAnimationFrame(()=>b.classList.add('on'));clearTimeout(bnT);bnT=setTimeout(()=>b.classList.remove('on'),4500)}
-function addMsg(m,live){if(ids.has(m.id))return;ids.add(m.id);msgs.push(m);K.emit('chatmsg',{m,live});
+function addMsg(m,live){if(m.sender===K.uid){for(const[tid,t]of pend){if(t.kind===m.kind&&t.body===m.body){pend.delete(tid);document.querySelectorAll('[data-mid="'+tid+'"]').forEach(e=>e.remove());break}}}if(ids.has(m.id))return;ids.add(m.id);msgs.push(m);K.emit('chatmsg',{m,live});
  if(pan&&list){render(m);scroll()}
  if(live&&m.sender!==K.uid&&isMiss(m)){K.missFx(true)}
  if(live&&m.sender!==K.uid){ if(pan){setRead()}else{unread++;badge();banner(m);notify()} }}
