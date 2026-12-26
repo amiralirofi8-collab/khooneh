@@ -10,7 +10,7 @@ function apply(){const s=load();document.body.classList.toggle('cute',!!s.cute);
  K.wxPaint&&K.wxPaint()}
 document.addEventListener('pointerdown',e=>{if(!load().spark&&!load().cute)return;const s=h('span','fxs',['✨','💗','✦'][Math.random()*3|0]);s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),800)},true);
 function open(){K.panel('تنظیمات',api=>{const b=api.el;b.style.overflow='auto';const w=h('div','stw');b.appendChild(w);let s=load();
- const sw=(t,d,key)=>{const r=h('div','str');r.innerHTML='<div><b>'+t+'</b><small>'+d+'</small></div>';const k=h('button','stk'+(s[key]?' on':''));k.onclick=()=>{s[key]=!s[key];save(s);k.classList.toggle('on',s[key]);apply()};r.appendChild(k);w.appendChild(r)};
+ const sw=(t,d,key)=>{const r=h('div','str');r.innerHTML='<div><b>'+t+'</b><small>'+d+'</small></div>';const k=h('button','kswt'+(s[key]?' on':''));k.onclick=()=>{s[key]=!s[key];save(s);k.classList.toggle('on',s[key]);apply()};r.appendChild(k);w.appendChild(r)};
  const seg=(t,d,key,opts)=>{const r=h('div','str col');r.innerHTML='<div><b>'+t+'</b><small>'+d+'</small></div>';const g=h('div','sgg');opts.forEach(([v,l])=>{const x=h('button','sgb'+(s[key]===v?' on':''),l);x.onclick=()=>{s[key]=v;save(s);[...g.children].forEach(c=>c.classList.remove('on'));x.classList.add('on');apply()};g.appendChild(x)});r.appendChild(g);w.appendChild(r)};
  sw('🎀 حالت کیوت','رنگ‌های صورتی و بنفش، قلب‌های شناور و افکت لمس','cute');
  sw('✨ قلب و ستاره‌ی شناور','روی صفحه‌ی اصلی آروم بالا میان','float');
