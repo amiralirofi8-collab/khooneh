@@ -137,7 +137,7 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   const comp=h('div','comp');box.appendChild(comp);
   const rec=h('div','rec');comp.appendChild(rec);const sheet=h('div','sheet');comp.appendChild(sheet);
   {const R=(p,a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(p+'_'+i);return o};
-  const SC=[['💗 عاشقانه',['s1_1','s1_2','s1_7','s1_9','s1_12','s2_7','s2_10','s2_11','s7_12','s5_5','s5_8']],
+  const SC=[['💗 عاشقانه',['s1_1','s1_2','s1_7','s1_9','s1_12','s2_7','s2_10','s2_11','s7_12','s5_5','s5_8','s8_1','s8_2','s8_3','s8_4','s8_5','s8_6']],
    ['🌙 صبح و شب‌بخیر',['s1_4','s1_10','s2_12','s1_8','s2_5','s6_11','s3_5']],
    ['📱 دوری و دلتنگی',['s1_11',...R('s6',1,12)]],
    ['😄 شاد و واکنش',['s2_1','s2_2','s1_6','s2_4','s2_6',...R('s7',1,11)]],
