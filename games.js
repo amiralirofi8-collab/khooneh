@@ -118,23 +118,43 @@ G.push({id:'type',name:'Typing Race',make(el,net,seed,again){let t=45,sc=0,s='',
  iv=setInterval(()=>{t--;up();if(t<=0){clearInterval(iv);i.disabled=true;finish('type',sc,el);const b=h('button','btn','بازی دوباره');b.style.cssText='display:block;margin:8px auto';b.onclick=again;el.appendChild(b)}},1000);return{destroy(){clearInterval(iv)}}}});
 /* ===== launcher / shell ===== */
 function launch(g){let iv=null,inst=null,mc=null;
- K.panel(g.name,api=>{
-  const col=COL[g.id]||['#3a6fe8','#2b49b8'];const idx=K.role==='boy'?0:1;const T=tally[g.id]=tally[g.id]||[0,0];
+ K.panel(g.fa||g.name,api=>{
+  const col=g.col||COL[g.id]||['#3a6fe8','#2b49b8'];const idx=K.role==='boy'?0:1;const T=tally[g.id]=tally[g.id]||[0,0];
   const shell=h('div','gshell');shell.style.cssText='--g1:'+col[0]+';--g2:'+col[1];api.el.appendChild(shell);
-  const hd=h('div','ghead','<img src="assets/ic_'+(ICN[g.id]||g.id)+'.webp" alt=""><div><b>'+g.name+'</b><span>'+(g.two?'دو نفره':'تک‌نفره')+'</span></div>');shell.appendChild(hd);
+  const hd=h('div','ghead',(g.emoji?'<span class="emj">'+g.emoji+'</span>':'<img src="assets/ic_'+(ICN[g.id]||g.id)+'.webp" alt="">')+'<div><b>'+(g.fa||g.name)+'</b><span>'+(g.two?'دو نفره':'تک‌نفره')+'</span></div>');shell.appendChild(hd);
   let sb=null;if(g.two){sb=h('div','gscore');shell.appendChild(sb)}
   const drawScore=()=>{if(!sb)return;sb.innerHTML='';[0,1].forEach(i=>{const p=h('div','gp'+(i===idx?' me':''));const av=K.avatar(i===0?'boy':'girl');p.append(av,h('b',null,nameOf(i)),h('em',null,K.fa(T[i])));sb.appendChild(p);if(i===0)sb.appendChild(h('div','vs','VS'))})};drawScore();
   const box=h('div','gbody');shell.appendChild(box);const cw=h('div','gchat');shell.appendChild(cw);
   const net={idx,name:nameOf,send:(t,d)=>K.bc('g',{g:g.id,t,d}),point(i){if(i>=0)T[i]++;drawScore()},
-   end(w,delay){setTimeout(()=>{if(w>=0)T[w]++;drawScore();const b=h('div','gbanner '+(w<0?'dr':w===idx?'wn':'ls'),(w<0?'🤝 مساوی شد':'🎉 '+nameOf(w)+' برد')+'');const bt=h('button','btn','بازی دوباره');bt.onclick=again;b.appendChild(bt);box.appendChild(b);if(w>=0)confetti(box)},delay||0)}};
+   end(w,delay){setTimeout(()=>{if(w>=0)T[w]++;drawScore();K.emit('gameend',{w,idx});if(TOUR&&!TOUR.done&&TOUR.list[TOUR.i]===g.id&&!(TOUR.fin&&TOUR.fin[TOUR.i])){tourEnd(w,box);return}const b=h('div','gbanner '+(w<0?'dr':w===idx?'wn':'ls'),(w<0?'🤝 مساوی شد':'🎉 '+nameOf(w)+' برد')+'');const bt=h('button','btn','بازی دوباره');bt.onclick=again;b.appendChild(bt);box.appendChild(b);if(w>=0)confetti(box)},delay||0)}};
   const start=sd=>{inst&&inst.destroy&&inst.destroy();box.innerHTML='';inst=g.make(box,net,sd,again)};
   const restart=()=>{const sd=Math.floor(Math.random()*1e9);net.send('init',{seed:sd});start(sd)};
   const again=()=>{if(!g.two)start(Date.now());else if(idx===0)restart();else net.send('again')};
-  cur={id:g.id,recv:(t,d)=>{if(t==='best'){try{localStorage.setItem('pb_'+g.id,d)}catch(e){}}else if(t==='hello'&&idx===0)restart();else if(t==='init')start(d.seed);else if(t==='again'&&idx===0)restart();else inst&&inst.recv&&inst.recv(t,d)}};
+  cur={id:g.id,api,recv:(t,d)=>{if(t==='best'){try{localStorage.setItem('pb_'+g.id,d)}catch(e){}}else if(t==='hello'&&idx===0)restart();else if(t==='init')start(d.seed);else if(t==='again'&&idx===0)restart();else inst&&inst.recv&&inst.recv(t,d)}};
   if(K.miniChat)mc=K.miniChat(cw);
   if(!g.two)start(Date.now());else{box.innerHTML='<div class="lock">منتظر '+K.name+'…<br><span class="sub">'+K.name+' هم باید همین بازی رو باز کنه</span></div>';if(idx===1){net.send('hello');iv=setInterval(()=>{if(!inst)net.send('hello')},1500)}}
  },{onclose:()=>{cur=null;clearInterval(iv);inst&&inst.destroy&&inst.destroy();mc&&mc.destroy()}})}
-K.on('g',p=>{if(cur&&p.g===cur.id)cur.recv(p.t,p.d);else if(p.t==='hello'||p.t==='init'){const g=G.find(x=>x.id===p.g);if(g&&!cur)K.toast('🎮 '+K.name+' می‌خواد «'+g.name+'» بازی کنه')}});
+K.idx=K.role==='boy'?0:1;
+/* ===== tournament ===== */
+let TOUR=null;
+const PR=['{L} باید یه ویس ۳۰ ثانیه‌ای آواز بخونه 🎤','{L} باید یه ویدیو مسیج بفرسته و ده بار بگه «{W} قهرمانه»','{W} امشب فیلم رو انتخاب می‌کنه 🎬','{L} باید یه نامه‌ی عاشقانه بنویسه 💌 (از بخش نامه‌ها)','{L} باید سه تا از چیزایی که توی {W} دوست داره رو بگه','{W} یه آرزوی کوچیک می‌کنه و {L} باید انجامش بده 🧞','{L} باید یه عکس خنده‌دار از خودش بفرسته 🤪','{L} باید یه شعر ۴ خطی برای {W} بسازه ✍️','{W} یه اسم بامزه برای {L} انتخاب می‌کنه و تا فردا باید با همون صداش کنه','{L} باید یه آهنگ انتخاب کنه و بگه چرا یاد {W} می‌افته 🎧','{W} یه «قول» می‌گیره: {L} یه کار خوب براش انجام بده ✨','{L} باید بدون خنده بگه «من بازنده‌ام و {W} بهترینه»','{L} باید یه استیکر قشنگ برای {W} بفرسته و بگه چرا','{W} یه سؤال دلخواه می‌پرسه و {L} باید کاملاً صادق جواب بده 💭','🎟 کوپن یه بغل خیلی طولانی از {L} برای {W} (قابل دریافت در دیدار بعدی)','{L} باید ۵ تا ویژگی خوب {W} رو توی یه ویس بگه','{W} یه جمله می‌گه و {L} باید همون رو با صدای کارتونی بگه 🐭','{L} باید فردا صبح اولین نفری باشه که «صبح بخیر» می‌گه ☀️'];
+const TP=['هر دو یه سلفی با لبخند بفرستید 🤳','هر دو یه آهنگ بفرستید که یاد هم می‌افتید 🎵','هر دو یه چیز خوب از امروز بگید 🌟','مساوی شدید! هر دو برنده‌این: یه «دوستت دارم» بلند بگید 💗'];
+const QUICK=['ttt','c4','mem','rps','dots','ship','gomoku','tug','math','know'];
+const champ=()=>TOUR.wins[0]>TOUR.wins[1]?0:TOUR.wins[1]>TOUR.wins[0]?1:-1;
+const prizeText=()=>{const R=rng(TOUR.seed+7),c=champ();if(c<0)return TP[Math.floor(R()*TP.length)];return PR[Math.floor(R()*PR.length)].replace(/\{W\}/g,nameOf(c)).replace(/\{L\}/g,nameOf(1-c))};
+function startTour(){const seed=Math.floor(Math.random()*1e9);const ids=QUICK.filter(i=>G.some(g=>g.id===i));const list=shuf(ids.slice(),rng(seed)).slice(0,3);TOUR={list,i:0,wins:[0,0],seed,fin:{}};K.bc('g',{g:'*',t:'tour',d:TOUR});tourBegin()}
+function tourBegin(){K.toast('🏆 مسابقه شروع شد! '+K.fa(TOUR.list.length)+' بازی');const a=cur&&cur.api;a&&a.close();setTimeout(()=>{const g=G.find(x=>x.id===TOUR.list[0]);g&&launch(g)},450)}
+function tourAdvance(i){if(!TOUR||TOUR.done||TOUR.i!==i)return;TOUR.i++;const a=cur&&cur.api;a&&a.close();setTimeout(()=>{const g=G.find(x=>x.id===TOUR.list[TOUR.i]);g&&launch(g)},450)}
+function tourEnd(w,box){TOUR.fin[TOUR.i]=1;if(w>=0)TOUR.wins[w]++;const last=TOUR.i>=TOUR.list.length-1;
+ const b=h('div','gbanner '+(w<0?'dr':'wn'),(w<0?'🤝 این بازی مساوی شد':'🎉 '+nameOf(w)+' این بازی رو برد')+'<br><small>مسابقه: '+nameOf(0)+' '+K.fa(TOUR.wins[0])+' — '+K.fa(TOUR.wins[1])+' '+nameOf(1)+'</small>');
+ const bt=h('button','btn',last?'🏆 نتیجه‌ی نهایی':'▶ بازی بعدی ('+K.fa(TOUR.i+2)+' از '+K.fa(TOUR.list.length)+')');const i0=TOUR.i;
+ bt.onclick=()=>{if(last)tourFinal();else{K.bc('g',{g:'*',t:'tnext',d:{i:i0}});tourAdvance(i0)}};b.appendChild(bt);box.appendChild(b);if(w>=0)confetti(box);
+ if(last){const c=champ();if(c===K.idx||(c<0&&K.idx===0)){const t=prizeText();sbm().from('messages').insert({kind:'text',body:'🏆 '+(c<0?'مسابقه مساوی شد':nameOf(c)+' قهرمان مسابقه شد')+' ('+TOUR.wins[0]+'—'+TOUR.wins[1]+')\n🎁 جایزه: '+t}).then(()=>{});if(c>=0)bump(c)}}}
+const sbm=()=>K.sb;
+async function bump(c){try{const{data}=await K.sb.from('home').select('v').eq('k','trophies').limit(1);const v=Object.assign({boy:0,girl:0},data&&data[0]&&data[0].v);const k=c===0?'boy':'girl';v[k]++;await K.sb.from('home').upsert({k:'trophies',v,at:new Date().toISOString()},{onConflict:'k'})}catch(e){}}
+function tourFinal(){const c=champ(),t=prizeText();const o=h('div','gfo'),cd=h('div','gfc');cd.innerHTML='<div class="gfe">🏆</div><b>'+(c<0?'مسابقه مساوی شد!':nameOf(c)+' قهرمان شد!')+'</b><p>'+K.fa(TOUR.wins[0])+' — '+K.fa(TOUR.wins[1])+'<br><small>'+nameOf(0)+' · '+nameOf(1)+'</small></p><div class="prz">🎁 جایزه<br><b>'+t+'</b></div>';const x=h('button','gfs','عالیه 💗');x.style.cssText='width:100%;height:46px;border:0;border-radius:23px;font:inherit;font-weight:600;cursor:pointer;margin-top:14px';cd.appendChild(x);o.appendChild(cd);document.body.appendChild(o);confetti(cd);
+ x.onclick=()=>{o.remove();TOUR.done=true;const a=cur&&cur.api;a&&a.close()}}
+K.on('g',p=>{if(p.t==='tour'){TOUR=p.d;tourBegin();return}if(p.t==='tnext'){tourAdvance(p.d.i);return}if(cur&&p.g===cur.id)cur.recv(p.t,p.d);else if(p.t==='hello'||p.t==='init'){const g=G.find(x=>x.id===p.g);if(g&&!cur)K.toast('🎮 '+K.name+' می‌خواد «'+g.name+'» بازی کنه')}});
 /* ===== Dots & Boxes ===== */
 G.push({id:'dots',name:'Dots & Boxes',two:1,make(el,net,seed){const R=rng(seed);const N=4,P=['#e8503a','#3a8fe8'];let turn=R()<.5?0:1,over=false,sc=[0,0];
  const H=Array.from({length:N+1},()=>Array(N).fill(null)),V=Array.from({length:N},()=>Array(N+1).fill(null)),B=Array.from({length:N},()=>Array(N).fill(null));
@@ -296,8 +316,9 @@ G.push({id:'back',name:'Backgammon',two:1,make(el,net,seed){
 K.games={reg:g=>G.push(g),launch,rng,shuf,confetti,nameOf};
 K.open.games=id=>{if(id){launch(G.find(x=>x.id===id));return}
  const SOON=[['dots','نقطه‌بازی'],['ship','کشتی‌جنگی'],['draw','نقاشی و حدس'],['back','تخته‌نرد'],['ludo','منچ'],['chess','شطرنج']].filter(([i])=>!G.some(g=>g.id===i));
- const card=(g,i,name,sub,fn,soon)=>{const c=h('div','gc'+(soon?' soon':''),'<div class="e"><img src="assets/ic_'+(ICN[i]||i)+'.webp" alt=""></div><div class="n">'+name+'</div><div class="t">'+sub+'</div>');const cl=COL[i]||['#3a6fe8','#2b49b8'];c.style.setProperty('--g1',cl[0]);c.style.setProperty('--g2',cl[1]);c.onclick=fn;return c};
+ const card=(g,i,name,sub,fn,soon)=>{const c=h('div','gc'+(soon?' soon':''),'<div class="e">'+(g&&g.emoji?'<span class="emj">'+g.emoji+'</span>':'<img src="assets/ic_'+(ICN[i]||i)+'.webp" alt="">')+'</div><div class="n">'+name+'</div><div class="t">'+sub+'</div>');const cl=(g&&g.col)||COL[i]||['#3a6fe8','#2b49b8'];c.style.setProperty('--g1',cl[0]);c.style.setProperty('--g2',cl[1]);c.onclick=fn;return c};
  K.panel('بازی‌ها',api=>{const gg=h('div','gg');api.el.appendChild(gg);
-  G.forEach(g=>gg.appendChild(card(g,g.id,g.name,g.two?'دو نفره':'تک‌نفره',()=>launch(g))));
+  const tb=h('button','trb','<span>🏆</span><div><b>مسابقه‌ی سه‌تایی</b><small>چند بازی رندوم، آخرش قهرمان جایزه می‌گیره</small></div>');tb.onclick=startTour;api.el.insertBefore(tb,gg);const tl=h('div','trl');api.el.insertBefore(tl,gg);K.sb.from('home').select('v').eq('k','trophies').limit(1).then(r=>{const v=r.data&&r.data[0]&&r.data[0].v;if(v)tl.textContent='🏆 '+nameOf(0)+' '+K.fa(v.boy||0)+'  ·  '+K.fa(v.girl||0)+' '+nameOf(1)}).catch(()=>{});
+  G.forEach(g=>gg.appendChild(card(g,g.id,g.fa||g.name,g.two?'دو نفره':'تک‌نفره',()=>launch(g))));
   SOON.forEach(([i,n])=>gg.appendChild(card(null,i,n,'به‌زودی ✦',()=>K.toast(n+' — به‌زودی ✦'),1)))})};
 });

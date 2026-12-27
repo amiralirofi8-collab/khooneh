@@ -99,7 +99,7 @@ button.pill:active{transform:scale(.95)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>window.K={mods:[],open:{},ev:{}};K.on=(e,f)=>{(K.ev[e]=K.ev[e]||[]).push(f)};K.emit=(e,p)=>(K.ev[e]||[]).forEach(f=>{try{f(p)}catch(x){console.error(x)}});</script>
-<script src="chat.js"></script><script src="push.js"></script><script src="album.js"></script><script src="daily.js"></script><script src="weather.js"></script><script src="settings.js"></script><script src="life.js"></script><script src="bond.js"></script><script src="diary.js"></script><script src="music.js"></script><script src="movies.js"></script><script src="games.js"></script>
+<script src="chat.js"></script><script src="push.js"></script><script src="album.js"></script><script src="daily.js"></script><script src="weather.js"></script><script src="settings.js"></script><script src="life.js"></script><script src="bond.js"></script><script src="shop.js"></script><script src="diary.js"></script><script src="music.js"></script><script src="movies.js"></script><script src="games.js"></script><script src="games2.js"></script>
 
 <script>
 const SB_URL='https://opnbsizfhmggnrrhxqtk.supabase.co',SB_KEY='sb_publishable_J5Ph0mN2_BSHqkSArT4A_Q_7ffhZNSf';
@@ -211,7 +211,7 @@ function draw(o){
  o.im.src=A(nm);o.im.style.width=z[0]*k+'px';o.im.style.height=z[1]*k+'px';
  o.im.style.transform=`translate(-50%,-100%) scaleX(${o.dir})`;
  o.el.style.transform=`translate(${o.x}px,${o.y-air}px)`;o.el.style.zIndex=Math.round(o.y);
- o.bub.style.left=o.x+'px';o.bub.style.top=(o.y-air-z[1]*k-4)+'px';
+ o.bub.style.left=o.x+'px';o.bub.style.top=(o.y-air-z[1]*k-4)+'px';K.accDraw&&K.accDraw(o,z[1]*k);
 }
 function startGram(o,max){if(!o)return;if(o.gram){o.gram.max=Math.max(o.gram.max,max);return}o.gram={f:1,t:0,max,idle:0};const g=$('#gram');if(g)g.style.visibility='hidden'}
 function endGram(o){if(!o||!o.gram)return;o.gram=null;o.x=272;o.y=WALKY+2;o.tx=o.x;o.ty=o.y;o.q=[];o.moving=false;o.idle=rnd(.3,.9);const g=$('#gram');if(g)g.style.visibility=''}
@@ -356,7 +356,7 @@ K.keepAwake=async()=>{let l=null;try{l=await navigator.wakeLock.request('screen'
 K.h=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
 K.fa=n=>Number(n).toLocaleString('fa-IR');
 K.hm=d=>new Date(d).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});
-K.avatar=role=>{const d=K.h('div','av');const i=new Image();i.src=A(role==='girl'?'av_girl':'av_boy');i.style.cssText='left:0;top:0;width:100%;height:100%';d.appendChild(i);return d};
+K.avatar=role=>{const d=K.h('div','av');d.dataset.role=role;const i=new Image();i.src=A(role==='girl'?'av_girl':'av_boy');i.style.cssText='left:0;top:0;width:100%;height:100%';d.appendChild(i);return d};
 /* ---------- cat ---------- */
 const CH={meow:76,beg:70,eat1:62,eat2:60,drink:64,pet:74,sit:74,lick:70,sleep:46};
 const cat={x:290,y:790,el:null,img:null,st:'idle',need:null,pets:0,dir:-1,walk:false};
