@@ -51,6 +51,8 @@ const MS=[
  {id:'tog',t:'هر دو ۵ روز از هفته بیایید خونه',n:5,r:20,sh:1,g:(p,o)=>{const a=new Set(p.days||[]);return(o.days||[]).filter(d=>a.has(d)).length}}
 ];
 const CHEST=40;
+const DM=[{id:'d_msg',t:'۵ پیام برای او بفرست',n:5,r:3,g:d=>d.msg||0},{id:'d_game',t:'یه بازی با هم بکنید',n:1,r:4,g:d=>d.game||0},{id:'d_mood',t:'حال امروزت رو ثبت کن',n:1,r:3,g:d=>d.mooded||0}];const DBON=5;
+const RW=[3,3,4,4,5,6,15];
 // ---------- state helpers
 const me=()=>W[R],ot=()=>W[O];
 const bal=()=>['boy','girl'].reduce((s,r)=>s+W[r].earn-W[r].spent,0);
@@ -60,8 +62,9 @@ const claimed=()=>me().claimed[WK()]||[];
 let st=null;
 function save(){clearTimeout(st);st=setTimeout(async()=>{try{await sb.from('home').upsert({k:'w:'+R,v:me()},{onConflict:'k'})}catch(e){}},500)}
 function prune(){const k=WK();for(const o of['prog','claimed'])for(const x of Object.keys(me()[o]))if(+x<k-2)delete me()[o][x]}
-function track(key,n=1){const p=prog(R,1);p[key]=(p[key]||0)+n;save();refresh()}
-function trackDay(key){const p=prog(R,1),d=DN();p[key]=p[key]||[];if(!p[key].includes(d)){p[key].push(d);save();refresh()}}
+const dly=()=>{const m=me(),d=DN();if(!m.daily||m.daily.d!==d)m.daily={d,cl:[]};return m.daily};
+function track(key,n=1){const p=prog(R,1);p[key]=(p[key]||0)+n;const d=dly();d[key]=(d[key]||0)+n;save();refresh()}
+function trackDay(key){const p=prog(R,1),d=DN();p[key]=p[key]||[];dly()[key]=1;if(!p[key].includes(d)){p[key].push(d)}save();refresh()}
 function sh(key){let best=null,bt=-1;for(const r of['boy','girl']){const e=W[r].eq;if(e[key]!==undefined){const t=(e.t||{})[key]||0;if(t>bt){bt=t;best=e[key]}}}return best}
 function setEq(k,v,shared){const e=me().eq;e[k]=v;if(shared)e.t[k]=Date.now();save();apply();refresh()}
 // ---------- apply visuals
@@ -111,7 +114,7 @@ let panelApi=null,lastBuy=0;
 async function load(first){try{const{data}=await sb.from('home').select('k,v');(data||[]).forEach(r=>{if(r.k==='w:boy'||r.k==='w:girl'){const role=r.k.slice(2);const nv=norm(r.v);if(role===O&&!first&&nv.buy.length>W[O].buy.length){const added=nv.buy.filter(x=>!W[O].buy.includes(x)).map(x=>byId[x]&&byId[x].n).filter(Boolean);if(added.length)K.toast('🛍 '+K.name+' خرید: '+added[0])}
   if(role===R&&!first)return;W[role]=nv}})}catch(e){}
  if(first){const m=me(),k=DN();let ch=0;if(!m.welcome){m.welcome=1;m.earn+=30;ch=1;setTimeout(()=>K.toast('🪙 ۳۰ سکه‌ی خوش‌آمدگویی گرفتی! فروشگاه رو ببین'),2500)}
-  if(m.lastv!==k){if(m.lastv)m.earn+=3;m.lastv=k;ch=1}
+  if(m.lastv!==k){m.vs=(m.lastv===k-1)?(m.vs||0)+1:1;m.lastv=k;const i=(m.vs-1)%7,c=RW[i];m.earn+=c;ch=1;setTimeout(()=>K.toast('🪙 +'+fa(c)+' سکه — روز '+fa(i+1)+' از ۷ حضور پشت‌سرهم'+(i===6?' 🎉':'')),1800)}
   prune();const p=prog(R,1);p.days=p.days||[];if(!p.days.includes(k)){p.days.push(k);ch=1}
   if(ch)save()}
  apply();refresh()}
@@ -119,8 +122,8 @@ try{sb.channel('shop-live').on('postgres_changes',{event:'*',schema:'public',tab
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(false)});
 // ---------- UI
 const chip=h('button','pill','🪙 ۰');chip.id='chip_shop';chip.onclick=()=>open();document.getElementById('chips').appendChild(chip);
-const claimable=()=>{const c=claimed(),p=prog(R),o=prog(O);return MS.filter(m=>!c.includes(m.id)&&m.g(p,o)>=m.n).length+((c.length===MS.length&&!c.includes('chest'))?1:0)};
-function refresh(){const n=claimable();chip.innerHTML='🪙 '+fa(bal())+(n?' <span class="kdot">'+fa(n)+'</span>':'');if(panelApi&&panelApi.redraw)panelApi.redraw()}
+const claimable=()=>{const c=claimed(),p=prog(R),o=prog(O),d=dly();const dd=DM.filter(m=>!d.cl.includes(m.id)&&m.g(d)>=m.n).length+((DM.every(m=>d.cl.includes(m.id))&&!d.cl.includes('d_all'))?1:0);return dd+MS.filter(m=>!c.includes(m.id)&&m.g(p,o)>=m.n).length+((c.filter(x=>x!=='chest').length>=MS.length&&!c.includes('chest'))?1:0)};
+function refresh(){const n=claimable();chip.innerHTML='🪙 '+fa(bal())+(n?' <span class="kdot">'+fa(n)+'</span>':'');chip.classList.toggle('kpulse',!!n);if(panelApi&&panelApi.redraw)panelApi.redraw()}
 function swatch(it,big){const d=h('div','ksw'+(big?' big':''));
  if(it.hat)d.innerHTML=HAT[it.hat];
  else if(it.c==='fr'){const a=K.avatar(R);a.removeAttribute('data-role');a.dataset.fr=it.v;d.appendChild(a)}
@@ -144,14 +147,21 @@ function open(tab){tab=tab||'ms';K.panel('🪙 فروشگاه و ماموریت'
   const tb=h('div','ktabs');[['ms','ماموریت‌های هفته'],['shop','فروشگاه'],['bag','دارایی‌ها']].forEach(([k,n])=>{const t=h('button',tab===k?'on':'',n);t.onclick=()=>{tab=k;api.redraw()};tb.appendChild(t)});w.appendChild(tb);
   if(tab==='ms')drawMs(w);else if(tab==='shop')drawShop(w);else drawBag(w);b.scrollTop=sc};api.redraw()},{onclose:()=>{panelApi=null}})}
 K.open.shop=open;
-function drawMs(w){const c=claimed(),p=prog(R,1),o=prog(O);
+function mrow(w,t,n,v,r,cl,fn,shr){v=Math.min(n,v);const done=v>=n;const row=h('div','kms'+(cl?' cl':''));row.innerHTML='<div class="kmt"><b>'+t+(shr?' 👫':'')+'</b><div class="kbar"><i style="width:'+(v/n*100)+'%"></i></div><small>'+fa(v)+' از '+fa(n)+'</small></div>';const bt=h('button','kmb'+(done&&!cl?' go':''),cl?'✓':'🪙 '+fa(r));bt.disabled=!done||cl;bt.onclick=fn;row.appendChild(bt);w.appendChild(row)}
+function drawDaily(w){const d=dly();w.appendChild(h('h4','kh','🎯 ماموریت‌های امروز'));
+ DM.forEach(m=>mrow(w,m.t,m.n,m.g(d),m.r,d.cl.includes(m.id),()=>{d.cl.push(m.id);me().earn+=m.r;save();K.toast('+'+fa(m.r)+' سکه 🪙');refresh()}));
+ const all=DM.every(m=>d.cl.includes(m.id));mrow(w,'🎁 هر سه‌تا رو تموم کن',1,all?1:0,DBON,d.cl.includes('d_all'),()=>{d.cl.push('d_all');me().earn+=DBON;save();K.toast('+'+fa(DBON)+' سکه 🎉');refresh()});
+ const nb=h('button','knud','🔔 به '+K.name+' خبر بده بیاد خونه');nb.onclick=async()=>{nb.disabled=true;const{error}=await sb.from('messages').insert({kind:'text',body:'🪙 ماموریت‌های امروز منتظرمونه، بیا خونه 💗'});K.toast(error?'نرفت':'خبرش کردم 🔔');setTimeout(()=>nb.disabled=false,4000)};w.appendChild(nb);
+ const vs=me().vs||1,i=(vs-1)%7;const st=h('div','kstr');st.innerHTML='<b>حضور پشت‌سرهم: '+fa(vs)+' روز 🔥</b><div class="kdays">'+RW.map((x,j)=>'<span class="'+(j<=i?'on':'')+(j===6?' big':'')+'">'+fa(x)+'</span>').join('')+'</div><small>هر روز که سر بزنی پاداشت بیشتر میشه؛ روز هفتم ۱۵ سکه!</small>';w.appendChild(st);
+ w.appendChild(h('h4','kh','📅 ماموریت‌های هفته'))}
+function drawMs(w){drawDaily(w);const c=claimed(),p=prog(R,1),o=prog(O);
  const dl=7-((DN()-2)%7);w.appendChild(h('p','kmut','ماموریت‌ها هر شنبه تازه می‌شوند. '+fa(dl)+' روز تا پایان این هفته. سکه‌ها مشترک است.'));
  MS.forEach(m=>{const v=Math.min(m.n,m.g(p,o)),done=v>=m.n,cl=c.includes(m.id);const row=h('div','kms'+(cl?' cl':''));
   row.innerHTML='<div class="kmt"><b>'+m.t+(m.sh?' 👫':'')+'</b><div class="kbar"><i style="width:'+(v/m.n*100)+'%"></i></div><small>'+fa(v)+' از '+fa(m.n)+'</small></div>';
   const bt=h('button','kmb'+(done&&!cl?' go':''),cl?'✓':'🪙 '+fa(m.r));bt.disabled=!done||cl;bt.onclick=()=>{me().claimed[WK()]=[...c,m.id];me().earn+=m.r;save();K.toast('+'+fa(m.r)+' سکه 🪙');apply();refresh()};row.appendChild(bt);w.appendChild(row)});
  const all=c.filter(x=>x!=='chest').length>=MS.length,cc=c.includes('chest');const row=h('div','kms chest'+(cc?' cl':''));row.innerHTML='<div class="kmt"><b>🎁 جایزه‌ی کامل کردن همه‌ی ماموریت‌ها</b><small>'+fa(c.filter(x=>x!=='chest').length)+' از '+fa(MS.length)+'</small></div>';
  const bt=h('button','kmb'+(all&&!cc?' go':''),cc?'✓':'🪙 '+fa(CHEST));bt.disabled=!all||cc;bt.onclick=()=>{me().claimed[WK()]=[...c,'chest'];me().earn+=CHEST;save();K.toast('+'+fa(CHEST)+' سکه 🎉');if(K.games&&K.games.confetti)try{K.games.confetti(document.body)}catch(e){}refresh()};row.appendChild(bt);w.appendChild(row);
- w.appendChild(h('p','kmut','هر روز که سر بزنی ۳ سکه‌ی هدیه هم می‌گیری.'))}
+ }
 function drawShop(w){const own=owned();
  const lb=h('button','klucky','<span>🎁</span><div><b>جعبه‌ی شانسی</b><small>۲۵ سکه — یه چیز تصادفی که نداری یا سکه‌ی جایزه</small></div>');lb.onclick=lucky;w.appendChild(lb);
  CATS.forEach(([c,n,d])=>{w.appendChild(h('h4','kh',n));w.appendChild(h('p','kmut',d));const g=h('div','kgrid');
@@ -159,5 +169,5 @@ function drawShop(w){const own=owned();
 function drawBag(w){const own=owned();const l=ITEMS.filter(i=>own.has(i.id));if(!l.length){w.appendChild(h('p','kmut','هنوز چیزی نخریدی. از فروشگاه شروع کن 🛍'));return}
  const g=h('div','kgrid');l.forEach(it=>{const on=it.k&&me().eq[it.k]===it.v;const cd=h('button','kc own'+(on?' on':''));cd.appendChild(swatch(it));cd.appendChild(h('b',null,it.n));cd.appendChild(h('small',null,it.c==='dc'?'در اتاق':on?'فعال ✓':'بزن تا فعال شه'));cd.onclick=()=>it.c==='dc'?openSheet(it):setEq(it.k,on?null:it.v,it.sh);g.appendChild(cd)});w.appendChild(g)}
 K.shop={track,trackDay,bal,W,ITEMS,MS,open,lucky,apply,refresh};
-load(true);
+load(true).then(()=>setTimeout(()=>{const n=claimable();if(n)K.toast('🪙 '+fa(n)+' ماموریت آماده‌ی دریافته!');else{const d=dly();if(!DM.every(m=>d.cl.includes(m.id)))K.toast('🎯 ماموریت‌های امروز منتظرته')}},5200));
 });

@@ -409,3 +409,8 @@ body[data-wp=stars] #wall{background:radial-gradient(circle at 20% 30%,#fff 0 1p
 .kc{font:inherit;color:#f4e9d3;background:#1b2347;border:1.5px solid transparent;border-radius:14px;padding:8px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}.kc b{font-size:11.5px;font-weight:600;text-align:center;line-height:1.5}.kc small{font-size:11px;color:#ffd466}.kc.own small{color:#7be0a8}.kc.on{border-color:#8d45f6;background:#2a2060}
 .ksw{width:54px;height:54px;border-radius:14px;background:#10162c;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.ksw span{font-size:28px}.ksw svg{width:46px;height:31px}.ksw .av{width:44px;height:44px}.ksw i{font-style:normal;font-size:11px;color:#fff;font-weight:600}.ksw.big{width:92px;height:92px;margin:0 auto 6px}.ksw.big span{font-size:48px}.ksw.big svg{width:78px;height:52px}.ksw.big .av{width:76px;height:76px}
 .ksh{text-align:center}.ksh .kmut{margin:6px 0}.kspin{animation:kspin 1.2s ease-out}
+
+.kpulse{animation:kpul 1.6s infinite;border-color:#ffd466!important}
+.knud{font:inherit;font-size:13px;border:1px dashed #ffffff44;background:transparent;color:#f4e9d3;border-radius:12px;padding:9px}
+.kstr{background:#1b2347;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.kstr b{font-size:13.5px}.kstr small{opacity:.65;font-size:11.5px}
+.kdays{display:flex;gap:5px}.kdays span{flex:1;text-align:center;padding:6px 0;border-radius:9px;background:#10162c;font-size:12px;opacity:.55}.kdays span.on{background:#ffd466;color:#3a2300;opacity:1;font-weight:700}.kdays span.big{flex:1.6}
