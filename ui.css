@@ -421,3 +421,11 @@ body[data-wp=stars] #wall{background:radial-gradient(circle at 20% 30%,#fff 0 1p
 .stabs{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 6px;flex:none;border-bottom:1px solid #ffffff14;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}
 .stabs button{flex:none;font:inherit;font-size:12.5px;padding:6px 11px;border-radius:14px;border:0;background:#26305a;color:#f4e9d3;white-space:nowrap}.stabs button.on{background:#8d45f6;color:#fff}
 .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;overflow:auto;flex:1;min-height:0;align-content:start}.sgrid img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;cursor:pointer}.sempty{grid-column:1/-1;text-align:center;opacity:.6;font-size:13px;margin:14px 0}
+
+.kcols{display:flex;gap:8px}.kcols>*{flex:1;min-width:0}
+.kmt2{background:#1b2347;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.kmt2 b{font-size:13px}.kmt2 small{font-size:11px;opacity:.7}
+.kclk,.kclk2{font-size:26px;font-weight:700;color:#ffd466;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}.kclk2{color:#9be7ff}
+.khe{font-size:18px;letter-spacing:2px}.khist{display:flex;align-items:center;justify-content:space-between;background:#1b2347;border-radius:14px;padding:8px 12px}.khist small{opacity:.7}.khist div{display:flex;gap:5px}.khist span{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px}.khist .ok{background:#1f6a45}.khist .bad{background:#7a2a3a}
+.kpool{display:flex;flex-direction:column;gap:5px}.kpr{display:flex;gap:8px;align-items:flex-start;background:#1b2347;border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.7}.kpr.off{opacity:.45}.kpr input{margin-top:5px;flex:none}.kpr span{flex:1}.kpr button{border:0;background:none;font-size:14px}
+.kadd{display:flex;gap:6px}.kadd input{flex:1;min-width:0;font:inherit;font-size:13px;border:1px solid #ffffff22;background:#10162c;color:#f4e9d3;border-radius:12px;padding:9px 11px}.kadd button{font:inherit;border:0;border-radius:12px;background:#8d45f6;color:#fff;padding:0 14px}
+.kfate{text-align:center}.kfp{font-size:15px;line-height:1.9;font-weight:600;margin:6px 0 12px}.kfb{display:flex;flex-direction:column;gap:7px}.kfb button{width:100%}

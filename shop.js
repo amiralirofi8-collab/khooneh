@@ -170,6 +170,7 @@ function drawShop(w){const own=owned();
   ITEMS.filter(i=>i.c===c).forEach(it=>{const has=own.has(it.id),on=it.k&&me().eq[it.k]===it.v;const cd=h('button','kc'+(has?' own':'')+(on?' on':''));cd.appendChild(swatch(it));cd.appendChild(h('b',null,it.n));cd.appendChild(h('small',null,has?(it.c==='dc'?'در اتاق ✓':on?'فعال ✓':'داری'):'🪙 '+fa(it.p)));cd.onclick=()=>openSheet(it);g.appendChild(cd)});w.appendChild(g)})}
 function drawBag(w){const own=owned();const l=ITEMS.filter(i=>own.has(i.id));if(!l.length){w.appendChild(h('p','kmut','هنوز چیزی نخریدی. از فروشگاه شروع کن 🛍'));return}
  const g=h('div','kgrid');l.forEach(it=>{const on=it.k&&me().eq[it.k]===it.v;const cd=h('button','kc own'+(on?' on':''));cd.appendChild(swatch(it));cd.appendChild(h('b',null,it.n));cd.appendChild(h('small',null,it.c==='dc'?'در اتاق':on?'فعال ✓':'بزن تا فعال شه'));cd.onclick=()=>it.c==='dc'?openSheet(it):setEq(it.k,on?null:it.v,it.sh);g.appendChild(cd)});w.appendChild(g)}
-K.shop={track,trackDay,bal,W,ITEMS,MS,open,lucky,apply,refresh};
+const spend=n=>{if(bal()<n)return false;me().spent+=n;save();refresh();return true};
+K.shop={spend,track,trackDay,bal,W,ITEMS,MS,open,lucky,apply,refresh};
 load(true).then(()=>setTimeout(()=>{const n=claimable();if(n)K.toast('🪙 '+fa(n)+' ماموریت آماده‌ی دریافته!');else{const d=dly();if(!DM.every(m=>d.cl.includes(m.id)))K.toast('🎯 ماموریت‌های امروز منتظرته')}},5200));
 });
