@@ -122,7 +122,7 @@ async function load(first){try{const{data}=await sb.from('home').select('k,v');(
 try{sb.channel('shop-live').on('postgres_changes',{event:'*',schema:'public',table:'home'},p=>{const r=p.new;if(r&&r.k==='w:'+O)load(false)}).subscribe()}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')load(false)});
 // ---------- UI
-const chip=h('button','pill','🪙 ۰');chip.id='chip_shop';chip.onclick=()=>open();document.getElementById('chips').appendChild(chip);
+const chip=h('button','pill','🪙 ۰');chip.id='chip_shop';chip.onclick=()=>open();{const cs=document.getElementById('chips');cs.insertBefore(chip,cs.firstChild)}
 const claimable=()=>{const c=claimed(),p=prog(R),o=prog(O),d=dly();const dd=DM.filter(m=>!d.cl.includes(m.id)&&m.g(d)>=m.n).length+((DM.every(m=>d.cl.includes(m.id))&&!d.cl.includes('d_all'))?1:0);return dd+MS.filter(m=>!c.includes(m.id)&&m.g(p,o)>=m.n).length+((c.filter(x=>x!=='chest').length>=MS.length&&!c.includes('chest'))?1:0)};
 function refresh(){const n=claimable();chip.innerHTML='🪙 '+fa(bal())+(n?' <span class="kdot">'+fa(n)+'</span>':'');chip.classList.toggle('kpulse',!!n);if(panelApi&&panelApi.redraw)panelApi.redraw()}
 function swatch(it,big){const d=h('div','ksw'+(big?' big':''));
