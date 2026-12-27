@@ -136,8 +136,22 @@ K.open.chat=()=>{try{window.Notification&&Notification.permission==='default'&&N
   pinbar=h('div','pinb');pinbar.style.display='none';box.appendChild(pinbar);list=h('div','msgs '+(localStorage.getItem('wp')||'w0'));box.appendChild(list);
   const comp=h('div','comp');box.appendChild(comp);
   const rec=h('div','rec');comp.appendChild(rec);const sheet=h('div','sheet');comp.appendChild(sheet);
-  for(const p of ['s1','s2','s3']){for(let i=1;i<=(p==='s3'?8:12);i++){const im=new Image();im.src=A(p+'_'+i);im.onclick=()=>{sheet.classList.remove('on');ins({kind:'sticker',body:p+'_'+i})};sheet.appendChild(im)}}
-  const bs=h('button','cin-b');bs.innerHTML=IC.face;bs.onclick=()=>sheet.classList.toggle('on');
+  {const R=(p,a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(p+'_'+i);return o};
+  const SC=[['💗 عاشقانه',['s1_1','s1_2','s1_7','s1_9','s1_12','s2_7','s2_10','s2_11','s7_12','s5_5','s5_8']],
+   ['🌙 صبح و شب‌بخیر',['s1_4','s1_10','s2_12','s1_8','s2_5','s6_11','s3_5']],
+   ['📱 دوری و دلتنگی',['s1_11',...R('s6',1,12)]],
+   ['😄 شاد و واکنش',['s2_1','s2_2','s1_6','s2_4','s2_6',...R('s7',1,11)]],
+   ['😤 قهر و عصبانی',['s1_5','s2_9','s3_4','s7_2']],
+   ['😢 ناراحت',['s1_3','s2_3','s2_8','s7_7']],
+   ['🐱 گربه',[...R('s3',1,8),...R('s5',1,4)]],
+   ['🍉 خوراکی و فصل‌ها',R('s5',5,12)]];
+  const stabs=h('div','stabs'),sgrid=h('div','sgrid');sheet.appendChild(stabs);sheet.appendChild(sgrid);
+  const rcl=()=>{try{return JSON.parse(localStorage.getItem('stk_rec')||'[]')}catch(e){return[]}};
+  const pick=id=>{try{const l=[id,...rcl().filter(x=>x!==id)].slice(0,12);localStorage.setItem('stk_rec',JSON.stringify(l))}catch(e){}sheet.classList.remove('on');ins({kind:'sticker',body:id})};
+  const show=i=>{[...stabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));sgrid.innerHTML='';const l=i===0?rcl():SC[i-1][1];if(!l.length){sgrid.appendChild(h('p','sempty','هنوز استیکری نفرستادی'))}l.forEach(id=>{const im=new Image();im.src=A(id);im.loading='lazy';im.onclick=()=>pick(id);sgrid.appendChild(im)});sgrid.scrollTop=0;try{localStorage.setItem('stk_tab',i)}catch(e){}};
+  [['🕘 اخیر'],...SC].forEach((c,i)=>{const b=h('button',null,c[0]);b.onclick=()=>show(i);stabs.appendChild(b)});
+  sheet.show=()=>{let t=1;try{t=+localStorage.getItem('stk_tab')||1}catch(e){}if(t===0&&!rcl().length)t=1;show(Math.min(t,SC.length))};sheet.show()}
+  const bs=h('button','cin-b');bs.innerHTML=IC.face;bs.onclick=()=>{sheet.classList.toggle('on');if(sheet.classList.contains('on'))sheet.show()};
   const att=h('button','cb');att.innerHTML=IC.clip;att.onclick=()=>attachMenu(att);
   const ta=h('textarea');taRef=ta;ta.rows=1;ta.placeholder='Message';
   const cin=h('div','cin');cin.append(ta,bs);

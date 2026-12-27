@@ -416,3 +416,8 @@ body[data-wp=stars] #wall{background:radial-gradient(circle at 20% 30%,#fff 0 1p
 .kdays{display:flex;gap:5px}.kdays span{flex:1;text-align:center;padding:6px 0;border-radius:9px;background:#10162c;font-size:12px;opacity:.55}.kdays span.on{background:#ffd466;color:#3a2300;opacity:1;font-weight:700}.kdays span.big{flex:1.6}
 
 .ksw img{max-width:88%;max-height:88%;object-fit:contain}.kd img{pointer-events:none}
+
+.sheet{display:none;flex-direction:column;padding:0;gap:0;max-height:50vh;overflow:hidden}.sheet.on{display:flex}
+.stabs{display:flex;gap:6px;overflow-x:auto;padding:8px 8px 6px;flex:none;border-bottom:1px solid #ffffff14;scrollbar-width:none}.stabs::-webkit-scrollbar{display:none}
+.stabs button{flex:none;font:inherit;font-size:12.5px;padding:6px 11px;border-radius:14px;border:0;background:#26305a;color:#f4e9d3;white-space:nowrap}.stabs button.on{background:#8d45f6;color:#fff}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px;overflow:auto;flex:1;min-height:0;align-content:start}.sgrid img{width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;cursor:pointer}.sempty{grid-column:1/-1;text-align:center;opacity:.6;font-size:13px;margin:14px 0}
