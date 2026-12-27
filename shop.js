@@ -24,7 +24,7 @@ const CW=[['stars','پس‌زمینه‌ی ستاره‌ها','linear-gradient(#
 const FX=[['sakura','بارش شکوفه','🌸',80],['snow','بارش برف','❄️',80],['stars','ستاره‌باران','✨',90],['fire','کرم شب‌تاب','🟡',100],['bubble','حباب‌های شناور','🫧',100]];
 const RG=[['purple','قالیچه‌ی بنفش','🟣',60],['mint','قالیچه‌ی نعنایی','🟢',60],['sun','قالیچه‌ی آفتابی','🟠',60]];
 const WP=[['stars','کاغذدیواری ستاره‌ای','🌟',70],['mint','کاغذدیواری راه‌راه','🟩',70],['pink','کاغذدیواری خالدار','🌸',70]];
-const DC=[['bunt','ریسه‌ی پرچمی','🎏',40,'سقف اتاق'],['plant','گلدان','🪴',45,'گوشه‌ی اتاق'],['lamp','آباژور','💡',70,'کنار تخت'],['neon','تابلوی نئون «خونه‌ی ما»','🪧',90,'دیوار'],['disco','توپ دیسکو','🪩',120,'سقف اتاق'],['tele','تلسکوپ','🔭',110,'کنار پنجره'],['aq','آکواریوم','🐠',150,'دیوار']];
+const DC=[['bunt','ریسه‌ی پرچمی','🎏',40,'سقف اتاق'],['plant','گلدان','🪴',45,'گوشه‌ی اتاق'],['lamp','آباژور','💡',70,'کنار تخت'],['neon','تابلوی نئون «خونه‌ی ما»','🪧',90,'دیوار'],['disco','توپ دیسکو','🪩',120,'سقف اتاق'],['tele','تلسکوپ','🔭',110,'کنار پنجره'],['aq','آکواریوم','🐠',150,'دیوار'],['bean','پوف صورتی','🛋',80,'کنار فرش','assets/shop_bean.webp']];
 const ITEMS=[];
 FR.forEach(([id,n,ic,p])=>ITEMS.push({id:'fr_'+id,c:'fr',n,p,k:'fr',v:id,ic}));
 HT.forEach(([id,n,p])=>ITEMS.push({id:'hat_'+id,c:'hat',n,p,k:'hat',v:id,hat:id}));
@@ -34,7 +34,7 @@ CW.forEach(([id,n,bg,p])=>ITEMS.push({id:'cw_'+id,c:'cw',n,p,k:'cw',v:id,bg}));
 FX.forEach(([id,n,ic,p])=>ITEMS.push({id:'fx_'+id,c:'fx',n,p,k:'fx',v:id,ic}));
 RG.forEach(([id,n,ic,p])=>ITEMS.push({id:'rg_'+id,c:'rg',n,p,k:'rug',v:id,ic,sh:1}));
 WP.forEach(([id,n,ic,p])=>ITEMS.push({id:'wp_'+id,c:'wp',n,p,k:'wp',v:id,ic,sh:1}));
-DC.forEach(([id,n,ic,p,d])=>ITEMS.push({id:'dc_'+id,c:'dc',n,p,ic,d,sh:1}));
+DC.forEach(([id,n,ic,p,d,img])=>ITEMS.push({id:'dc_'+id,c:'dc',n,p,ic,d,img,sh:1}));
 const CATS=[['fr','قاب عکس پروفایل','روی عکس‌ها دور آواتارت می‌نشیند'],['hat','کلاه و تاج','روی سر آدمک تو در اتاق'],['au','هاله‌ی زیر پا','دور پای آدمک'],['dc','دکور اتاق','برای هر دو نفر نمایش داده می‌شود'],['rg','قالیچه','کف اتاق'],['wp','کاغذدیواری اتاق','دیوار اتاق'],['bb','حباب پیام','رنگ پیام‌های خودت (و برای او هم دیده می‌شود)'],['cw','پس‌زمینه‌ی چت','فقط در گوشی خودت'],['fx','افکت‌های خاص','فقط در گوشی خودت']];
 const byId=Object.fromEntries(ITEMS.map(i=>[i.id,i]));
 // ---------- missions
@@ -79,9 +79,10 @@ const decorMk={
  neon:()=>'خونه‌ی ما ♥',
  disco:()=>'<b class="dl"></b><i class="db"></i>',
  tele:()=>'<svg viewBox="0 0 62 96" width="62" height="96"><path d="M31 54 12 94M31 54 50 94M31 54V94" stroke="#6a4b3a" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(-32 31 46)"><rect x="8" y="38" width="48" height="15" rx="4" fill="#3a6fe8" stroke="#1f3f94" stroke-width="2"/><rect x="48" y="35" width="12" height="21" rx="3" fill="#ffd466" stroke="#b8860b" stroke-width="2"/></g></svg>',
+ bean:()=>'<img src="assets/shop_bean.webp" style="width:100%;display:block" alt="">',
  aq:()=>'<div class="aqw"><i class="f f1">🐠</i><i class="f f2">🐟</i><i class="f f3">🐡</i><b class="bl"></b><b class="bl b2"></b><s>🌿</s><s class="s2">🪸</s></div>'
 };
-const decorPos={bunt:[0,34,390,40,40],plant:[152,690,56,96],lamp:[8,546,40,100],neon:[200,346,84,38,60],disco:[58,12,40,70,40],tele:[246,534,62,96],aq:[14,88,112,64,60]};
+const decorPos={bunt:[0,34,390,40,40],plant:[152,690,56,96],lamp:[8,546,40,100],neon:[200,346,84,38,60],disco:[58,12,40,70,40],tele:[246,534,62,96],aq:[14,88,112,64,60],bean:[236,630,86,70]};
 function decor(own){const furn=document.getElementById('furn');if(!furn)return;
  for(const[id,[l,t,w,hh,z]]of Object.entries(decorPos)){const key='dc_'+id,eid='kd_'+id;let e=document.getElementById(eid);
   if(own.has(key)){if(!e){e=h('div','kd kd-'+id);e.id=eid;e.innerHTML=decorMk[id]();furn.appendChild(e)}e.style.cssText='left:'+l+'px;top:'+t+'px;width:'+w+'px;height:'+hh+'px;z-index:'+(z||Math.round(t+hh))}else if(e)e.remove()}}
@@ -126,6 +127,7 @@ const claimable=()=>{const c=claimed(),p=prog(R),o=prog(O),d=dly();const dd=DM.f
 function refresh(){const n=claimable();chip.innerHTML='🪙 '+fa(bal())+(n?' <span class="kdot">'+fa(n)+'</span>':'');chip.classList.toggle('kpulse',!!n);if(panelApi&&panelApi.redraw)panelApi.redraw()}
 function swatch(it,big){const d=h('div','ksw'+(big?' big':''));
  if(it.hat)d.innerHTML=HAT[it.hat];
+ else if(it.img)d.innerHTML='<img src="'+it.img+'" alt="">';
  else if(it.c==='fr'){const a=K.avatar(R);a.removeAttribute('data-role');a.dataset.fr=it.v;d.appendChild(a)}
  else if(it.bg){d.style.background=it.bg;d.innerHTML=it.c==='bb'?'<i>سلام ♥</i>':''}
  else d.innerHTML='<span>'+(it.ic||'')+'</span>';return d}
